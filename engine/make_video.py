@@ -18,11 +18,16 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import numpy as np, soundfile as sf
 from PIL import Image
-import px
+import px as _px_tall
+px = _px_tall
 
 def load(path):
+    global px
     spec = importlib.util.spec_from_file_location("episode", path); m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m); px.KEY |= set(getattr(m, "KEY", set())); return m
+    spec.loader.exec_module(m)
+    if getattr(m, "WIDE", False):
+        import pxw; px = pxw
+    px.KEY |= set(getattr(m, "KEY", set())); return m
 
 def tts(lines, workdir):
     from kokoro_onnx import Kokoro
@@ -71,10 +76,11 @@ def main():
     print("durations", durs, "total", round(sum(durs), 2))
     if "--stills" in sys.argv:
         times = getattr(EP, "STILLS", None) or [d * 0.7 for d in durs]
-        tiles = [EP.SCENES[i](min(times[i], durs[i] - 0.05), durs[i]).resize((270, 480)) for i in range(len(durs))]
+        tw, th = (480, 270) if px.W > px.H else (270, 480)
+        tiles = [EP.SCENES[i](min(times[i], durs[i] - 0.05), durs[i]).resize((tw, th)) for i in range(len(durs))]
         cols = 4; rows = (len(tiles) + cols - 1) // cols
-        sheet = Image.new("RGB", (270 * cols, 480 * rows))
-        for i, t in enumerate(tiles): sheet.paste(t, ((i % cols) * 270, (i // cols) * 480))
+        sheet = Image.new("RGB", (tw * cols, th * rows))
+        for i, t in enumerate(tiles): sheet.paste(t, ((i % cols) * tw, (i // cols) * th))
         out = os.path.join(workdir, "sheet.png"); sheet.save(out); print("sheet", out); return
     with Pool(min(8, len(durs))) as pool:
         for i in pool.imap_unordered(render_scene, [(i, d, workdir) for i, d in enumerate(durs)]): print("scene", i + 1, "done")
