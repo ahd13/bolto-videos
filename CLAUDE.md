@@ -27,11 +27,12 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 10. Tell Ahmed in one short Arabic message: the topic, the title, and when it goes live. If anything failed, say what and stop; never publish a broken video.
 11. On Saturdays, in the first run of the day only, also add a short weekly report (Arabic): use Buffer `get_aggregated_post_metrics` for each channel over the last 7 days (views, likes, comments, followers if available), name the best and worst video, and one suggestion for next week. Add good topic ideas from viewers' comments to `topics.md` when you can see them.
 
-## Weekly long video (separate scheduled task, Saturdays, YouTube only)
-1. Pick the first unchecked idea in `long_topics.md` (add 5 new fun ideas if fewer than 3 remain).
-2. Write `episodes/longNN_slug.py` modeled on `episodes/long01_break_physics.py`: `WIDE = True`, widescreen engine (`engine/pxw.py`, `engine/scenes_wide.py`), clear sections with a big transition card between them (pixel wipe + title), a HUD or running gag, 3+ beats per section with their own scene each, 8-12 minutes total (8+ minutes allows mid-roll ads). Same rules: fun first, never a lesson, no music.
+## Weekly long video (separate scheduled task, Saturdays, YouTube only; enable only after Ahmed approves the format)
+Format: a **story collection** like popular "stories" channels: one long video = 5-7 separate stories, 15-25 minutes. Themes rotate (see `long_topics.md`): true survival stories, accidental inventions, weird history, legends & mysteries.
+1. Pick the first unchecked idea in `long_topics.md` (add new ideas in the rotation if fewer than 3 remain). Research every story on the web; names, dates and numbers must be real.
+2. Write `episodes/longNN_slug.py` with the widescreen engine (`WIDE = True`, `engine/pxw.py`, `engine/scenes_wide.py`), using `episodes/long01_break_physics.py` for the mechanics (title cards with a pixel wipe, beats with their own scenes, sfx). Each story: a title card ("STORY 3: THE POPSICLE"), 6-10 beats (setup, problem, twist, ending, a "wait, what?" fact), each beat with its own scene. Bolto narrates as a funny friend and appears in the scenes. Never a lesson tone.
 3. `--stills` check (look at the sheet), full render, look at frames, commit and push.
-4. Publish on YouTube via Buffer: `metadata.youtube = {type: "regularVideo", title: "<catchy title> <emoji>", categoryId: "24" (Entertainment), madeForKids: false, privacy: "public"}`, `customScheduled` Saturday 22:00 (+03:00). Text: 2 fun sentences + "Chapters:" + chapter lines (first one 0:00, each chapter >= 10 s) + the comment question + 3 hashtags.
+4. Publish on YouTube via Buffer: `metadata.youtube = {type: "regularVideo", title: "<catchy title> <emoji>", categoryId: "24", madeForKids: false, privacy: "public"}`, `customScheduled` Saturday 22:00 (+03:00). Text: 2 fun sentences + "Chapters:" + one chapter per story (first one 0:00) + the comment question + 3 hashtags.
 5. Tick it in `long_topics.md`, push, and tell Ahmed in one short Arabic message.
 
 ## Publishing with Buffer
