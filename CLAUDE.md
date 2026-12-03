@@ -24,6 +24,7 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 8. Publish with Buffer (below), scheduled for today's slot.
 9. Append a line to `published.md` (date, file, title, topic) and tick the topic in `topics.md`. Commit and push.
 10. Tell Ahmed in one short Arabic message: the topic, the title, and when it goes live. If anything failed, say what and stop; never publish a broken video.
+11. On Saturdays also add a short weekly report (Arabic): use Buffer `get_aggregated_post_metrics` for each channel over the last 7 days (views, likes, comments, followers if available), name the best and worst video, and one suggestion for next week. Add good topic ideas from viewers' comments to `topics.md` when you can see them.
 
 ## Publishing with Buffer
 - Organization `6b1173b2aca325a64e1efbf0` ("My organization", free plan: max 10 scheduled posts at once, 3 channels).
@@ -33,9 +34,11 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
   - Instagram `2bolt0` (business): `6b1183b78541f09ecb30d044`
 - Video URL (public, after push): `https://raw.githubusercontent.com/ahd13/bolto-videos/main/videos/<OUT>.mp4` (check it returns 200 first).
 - Schedule with `mode: customScheduled` and `dueAt` in Asia/Riyadh (+03:00) for today's slot: 20:00 every day, except Fri 18:00 and Sat 19:00 (one video per day, 7 per week). If the slot has already passed, use `shareNow`.
-- YouTube: `metadata.youtube = {type: "short", title: "<question> <emoji> #shorts", categoryId: "27", madeForKids: false, privacy: "public"}`; text = 2-3 sentence description + `#shorts #science #physics` + 2-3 topic tags.
-- TikTok: `metadata.tiktok = {title: "<question>"}`; text = hooky one-liner + `#science #learnontiktok #pixelart #fyp` + topic tags.
-- Instagram: `metadata.instagram = {type: "reel", shouldShareToFeed: true}`; text = 2-3 sentences + "Follow for more science problems, solved." + `#science #physics #pixelart #reels` + topic tags.
+- Series name: every video is **"Bolto Problem #N"** where N = the episode number (ep02 -> #2). Put it in every title/caption.
+- Every post text ends with a call to comment: "What should Bolto fix next? 👇".
+- YouTube: `metadata.youtube = {type: "short", title: "<question> <emoji> | Bolto Problem #N #shorts", categoryId: "27", madeForKids: false, privacy: "public"}`; text = 2-3 sentence description + the comment question + `#shorts #science #physics` + 2-3 topic tags.
+- TikTok: `metadata.tiktok = {title: "Bolto Problem #N: <question>"}`; text = "Bolto Problem #N" + hooky one-liner + the comment question + `#science #learnontiktok #pixelart #fyp` + topic tags.
+- Instagram: `metadata.instagram = {type: "reel", shouldShareToFeed: true, firstComment: "What should Bolto fix next? Drop a problem below 👇"}`; text = "Bolto Problem #N" + 2-3 sentences + "Follow for more science problems, solved." + `#science #physics #pixelart #reels` + topic tags.
 - Platform-specific hashtags only on their platform (no #learnontiktok on YouTube/Instagram).
 
 ## Rules
