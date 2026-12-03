@@ -15,7 +15,7 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 
 ## Daily run (scheduled task)
 1. `bash engine/setup.sh`
-2. Pick the first unchecked topic in `topics.md` that is not in `published.md`.
+2. Pick the first unchecked topic in `topics.md` that is not in `published.md`. If fewer than 5 unchecked topics remain, first add 10 new ones in the same problem -> fix style (everyday science, no repeats).
 3. **Research the facts with web search** before writing. Use one concrete, checked number in the real-world line. No made-up numbers.
 4. Write `episodes/epNN_slug.py` (NN = next number). Copy the structure of `episodes/ep01_dams.py`: `OUT`, `VOICE`, `CAP`, `KEY`, `STILLS`, scene functions, `SCENES`, `sfx()`. Draw NEW scenes for the topic; reuse helpers, not whole old scenes (YouTube demonetizes repetitive mass-produced content).
 5. `python3 engine/make_video.py episodes/epNN_slug.py --stills` then **look at** `build/<OUT>/sheet.png` with the Read tool. Fix anything that overlaps, is cut off, unreadable, or off-screen (captions must stay inside the frame; title pills must fit their text). Repeat until clean.
