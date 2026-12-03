@@ -1,29 +1,45 @@
-# Topic backlog (problem -> why -> fix -> real example)
-Tick a topic with [x] once it is published. Add new ideas at the end.
+# Topic backlog: fun first, the fact is hidden inside
+Mix formats at random. Tick a topic with [x] once it is published. Add new ideas at the end (no repeats).
+Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / EVERY TYPE OF (relatable comedy) / BOLTO TRIES (challenge or survival story) / MYTH OR TRUE (bust a famous myth).
 
-- [x] Why are dams thick at the bottom? (wall breaks at the bottom -> water pressure grows with depth -> thick base -> Hoover Dam)
-- [ ] Why do bridges have gaps? (bridge buckles on a hot day -> metal expands with heat -> expansion joints -> a real bridge's expansion in cm)
-- [ ] Why does a steel ship float? (steel block sinks -> displacement/Archimedes -> shape it into a hull -> a cargo ship's weight)
-- [ ] Why are manhole covers round? (square cover falls into the hole -> diagonal is longer than the side -> round never fits through)
-- [ ] Why do we see lightning before we hear thunder? (Bolto counts wrong -> light vs sound speed -> count seconds / 3 = km)
-- [ ] Why do water pipes burst in winter? (pipe cracks -> water expands ~9% when it freezes -> insulation / dripping taps)
-- [ ] Why is the sky blue but sunsets orange? (Bolto paints the sky wrong -> Rayleigh scattering -> longer path at sunset)
-- [ ] Why can't you cook pasta well on Everest? (water boils but food stays raw -> lower pressure, lower boiling point -> pressure cooker)
-- [ ] Why do skyscrapers not fall over in the wind? (tall tower sways -> resonance -> tuned mass damper -> Taipei 101's damper weight)
-- [ ] Why does a straw look broken in water? (Bolto thinks his straw snapped -> refraction -> light bends between water and air)
-- [ ] Why do car tires have grooves? (smooth tire slides on a wet road -> hydroplaning -> treads push water out)
-- [ ] Why are bees' honeycombs hexagons? (circles leave gaps, squares waste wax -> hexagon tiling -> least wax for most space)
-- [ ] Why do cranes and bridges use triangles? (square frame collapses -> triangles can't change shape -> trusses)
-- [ ] Why does salt melt ice on roads? (car slides on ice -> salt lowers the freezing point -> salted roads)
-- [ ] Why do cold drinks "sweat"? (Bolto thinks the glass leaks -> condensation of air humidity)
-- [ ] Why does a shaken soda explode? (soda sprays Bolto -> dissolved CO2 + nucleation bubbles -> wait before opening)
-- [ ] How do noise-cancelling headphones work? (noisy plane -> sound waves -> opposite wave cancels it)
-- [ ] Why do metal spoons feel colder than wooden ones? (same temperature, different feel -> heat conduction)
-- [ ] Why do rockets drop parts on the way up? (one big rocket too heavy -> staging drops empty tanks)
-- [ ] Why do race tracks tilt on the curves? (car flies off a flat curve -> banking provides the turning force)
-- [ ] Why do eggs not break when squeezed end to end? (Bolto can't crush an egg -> arch/dome spreads force -> domes in buildings)
-- [ ] How does a hot air balloon fly? (balloon won't rise -> hot air is less dense -> heat it up)
-- [ ] Why do penguins huddle together? (one penguin freezes -> surface area and heat loss -> huddle rotates)
-- [ ] Why do microwaves heat food unevenly? (cold spots in food -> standing waves -> the turntable)
-- [ ] Why are airplane windows round? (square window cracks at corners -> stress concentration -> round windows)
-- [ ] Why do we need leap years? (calendar drifts from seasons -> a year is ~365.24 days -> add Feb 29 every 4 years)
+- [x] Why are dams thick at the bottom?
+- [ ] WHAT IF: What if you didn't sleep for a week?
+- [ ] BRAIN: Why do you jerk awake right when you're falling asleep?
+- [ ] EVERY TYPE OF: Every type of student in an exam
+- [ ] BOLTO TRIES: Bolto tries to survive 24 hours in the desert
+- [ ] WHAT IF: What if the Earth stopped spinning for one second?
+- [ ] BRAIN: Why do you forget why you walked into a room?
+- [ ] MYTH OR TRUE: Do goldfish really have a 3-second memory?
+- [ ] WHAT IF: What if you ate only burgers for 30 days?
+- [ ] EVERY TYPE OF: Every type of gamer
+- [ ] BRAIN: Why do onions make you cry?
+- [ ] BOLTO TRIES: Bolto tries to survive on the Titanic
+- [ ] WHAT IF: What if the internet disappeared for a whole day?
+- [ ] BRAIN: Why do you think of the perfect comeback too late?
+- [ ] MYTH OR TRUE: Can you see the Great Wall of China from space?
+- [ ] EVERY TYPE OF: Every type of person at the gym
+- [ ] WHAT IF: What happens if you swallow gum?
+- [ ] BRAIN: Why does your stomach growl?
+- [ ] BOLTO TRIES: Bolto tries to survive a zombie apocalypse using science
+- [ ] WHAT IF: What if you fell into a black hole?
+- [ ] BRAIN: Why is yawning contagious?
+- [ ] MYTH OR TRUE: Do we only use 10% of our brain?
+- [ ] EVERY TYPE OF: Every type of friend in a group chat
+- [ ] WHAT IF: What if the Moon disappeared?
+- [ ] BRAIN: Why does time fly when you're having fun?
+- [ ] BOLTO TRIES: Bolto tries to live one day in the Middle Ages
+- [ ] WHAT IF: What if humans could make food from sunlight like plants?
+- [ ] BRAIN: Why do you get brain freeze?
+- [ ] MYTH OR TRUE: Does lightning never strike the same place twice?
+- [ ] EVERY TYPE OF: Every type of driver
+- [ ] WHAT IF: What if you shrank to the size of an ant?
+- [ ] BRAIN: Why does your voice sound weird in recordings?
+- [ ] BOLTO TRIES: Bolto tries one full day without his phone
+- [ ] WHAT IF: What if everyone on Earth jumped at the same time?
+- [ ] BRAIN: Why do we dream?
+- [ ] MYTH OR TRUE: Does cracking your knuckles cause arthritis?
+- [ ] EVERY TYPE OF: Every type of teacher
+- [ ] WHAT IF: What if you could hold your breath for an hour?
+- [ ] BRAIN: Why do songs get stuck in your head?
+- [ ] BOLTO TRIES: Bolto tries to become a millionaire by doubling a penny
+- [ ] MYTH OR TRUE: Do you swallow spiders in your sleep?

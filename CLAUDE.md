@@ -1,6 +1,6 @@
 # Bolto channel: how to make and publish a video
 
-Bolto is a faceless science Shorts channel run for Ahmed (Saudi Arabia). Claude makes every video end to end:
+Bolto is a faceless entertainment channel (fun first, a surprising fact hidden inside) run for Ahmed (Saudi Arabia). Claude makes every video end to end:
 idea, script, pixel-art animation, voice, sound effects, render, and publishing on YouTube, TikTok and Instagram via Buffer.
 Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audience.
 
@@ -10,10 +10,11 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 - **Bolto** = the pixel sprite in `engine/sprite.py`: black hoodie with a yellow lightning bolt, brown hair, black glasses, white sneakers. Youthful and smart, NOT a scientist (no lab coat, no hard hat). Never redesign him in an episode; use `scenes_lib.bolto()` with expressions (`mouth="grin"|"smile"|"o"`, `blink`, `wink`, `look`).
 - **No music at all** (Ahmed does not want songs). Only sound effects: the engine adds wind, crickets, 8-bit blips per caption, whooshes between scenes, a short title jingle and the outro sounds. Each episode adds its own SFX (water, cracks, coins, power-ups, thumps...) from `engine/sfxlib.py`. More SFX is better than fewer.
 - **Captions** centered, big pixel font, key words in yellow (`KEY`). Numbers as digits in `CAP`, as words in `VOICE`.
-- **Story format: problem -> why -> fix -> real-world example -> outro.** Bolto runs into a problem (something breaks, fails, sinks...), we explain the science, he fixes it, then one real-world fact with a number. Always end with `scenes_lib.outro` ("Problem solved. Follow for more!" or similar).
+- **Fun first, never a lesson.** Ahmed does not want anything that sounds like a class. Each short is entertainment with a fact hidden inside: a hook in the first 2 seconds, Bolto in a funny or crazy situation, a surprising payoff, a punchline, then `scenes_lib.outro`. No "today we learn", no textbook words unless a joke explains them. Formats (mix them, see `topics.md`): WHAT IF, BRAIN (why your body/brain does that), EVERY TYPE OF (relatable comedy sketches), BOLTO TRIES (challenge/survival story), MYTH OR TRUE.
+- Talk like a funny friend, short sentences, reactions ("Bad idea.", "Yeah... no."). Exaggerate visually. Bolto's expressions and crashes carry the comedy.
 - 6-8 narration lines, 30-40 seconds total, vertical 1080x1920, 30 fps.
 
-## Daily run (scheduled task)
+## Daily run (scheduled task, 3 times a day: one short per run)
 1. `bash engine/setup.sh`
 2. Pick the first unchecked topic in `topics.md` that is not in `published.md`. If fewer than 5 unchecked topics remain, first add 10 new ones in the same problem -> fix style (everyday science, no repeats).
 3. **Research the facts with web search** before writing. Use one concrete, checked number in the real-world line. No made-up numbers.
@@ -24,15 +25,14 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 8. Publish with Buffer (below), scheduled for today's slot.
 9. Append a line to `published.md` (date, file, title, topic) and tick the topic in `topics.md`. Commit and push.
 10. Tell Ahmed in one short Arabic message: the topic, the title, and when it goes live. If anything failed, say what and stop; never publish a broken video.
-11. On Saturdays also add a short weekly report (Arabic): use Buffer `get_aggregated_post_metrics` for each channel over the last 7 days (views, likes, comments, followers if available), name the best and worst video, and one suggestion for next week. Add good topic ideas from viewers' comments to `topics.md` when you can see them.
+11. On Saturdays, in the first run of the day only, also add a short weekly report (Arabic): use Buffer `get_aggregated_post_metrics` for each channel over the last 7 days (views, likes, comments, followers if available), name the best and worst video, and one suggestion for next week. Add good topic ideas from viewers' comments to `topics.md` when you can see them.
 
-## Sunday: weekly long video (YouTube only)
-After the daily video on **Sundays**, if at least 5 published Shorts are not yet in `compilations.md` (check `published.md`), make a long video:
-1. Write a spec JSON (see the docstring in `engine/compile_week.py`) with up to 10 of those episodes, oldest first: file, problem number, the question.
-   Title card: "BOLTO PROBLEMS #A-B". Run `python3 engine/compile_week.py spec.json` -> `videos/bolto_weekly_NN.mp4` and `build/<out>/chapters.txt`.
-2. Look at 2-3 frames. Commit and push the video (not the build folder).
-3. Publish on YouTube only via Buffer: `metadata.youtube = {type: "regularVideo", title: "Bolto Problems #A-B: <the most curious question> and more | Pixel Science", categoryId: "27", madeForKids: false, privacy: "public"}`, customScheduled for Sunday 21:00 (+03:00). Text: 2 sentences + "Chapters:" + the chapters.txt lines + "Subscribe for a new science problem every day." + `#science #physics #pixelart`.
-4. Add a line to `compilations.md` and push. Mention it in the message to Ahmed.
+## Weekly long video (separate scheduled task, Saturdays, YouTube only)
+1. Pick the first unchecked idea in `long_topics.md` (add 5 new fun ideas if fewer than 3 remain).
+2. Write `episodes/longNN_slug.py` modeled on `episodes/long01_break_physics.py`: `WIDE = True`, widescreen engine (`engine/pxw.py`, `engine/scenes_wide.py`), clear sections with a big transition card between them (pixel wipe + title), a HUD or running gag, 3+ beats per section with their own scene each, 8-12 minutes total (8+ minutes allows mid-roll ads). Same rules: fun first, never a lesson, no music.
+3. `--stills` check (look at the sheet), full render, look at frames, commit and push.
+4. Publish on YouTube via Buffer: `metadata.youtube = {type: "regularVideo", title: "<catchy title> <emoji>", categoryId: "24" (Entertainment), madeForKids: false, privacy: "public"}`, `customScheduled` Saturday 22:00 (+03:00). Text: 2 fun sentences + "Chapters:" + chapter lines (first one 0:00, each chapter >= 10 s) + the comment question + 3 hashtags.
+5. Tick it in `long_topics.md`, push, and tell Ahmed in one short Arabic message.
 
 ## Publishing with Buffer
 - Organization `6b1173b2aca325a64e1efbf0` ("My organization", free plan: max 10 scheduled posts at once, 3 channels).
@@ -41,12 +41,11 @@ After the daily video on **Sundays**, if at least 5 published Shorts are not yet
   - TikTok `2bolt0`: `6b1182438541f09ecb30c45a`
   - Instagram `2bolt0` (business): `6b1183b78541f09ecb30d044`
 - Video URL (public, after push): `https://raw.githubusercontent.com/ahd13/bolto-videos/main/videos/<OUT>.mp4` (check it returns 200 first).
-- Schedule with `mode: customScheduled` and `dueAt` in Asia/Riyadh (+03:00) for today's slot: 20:00 every day, except Fri 18:00 and Sat 19:00 (one video per day, 7 per week). If the slot has already passed, use `shareNow`.
-- Series name: every video is **"Bolto Problem #N"** where N = the episode number (ep02 -> #2). Put it in every title/caption.
-- Every post text ends with a call to comment: "What should Bolto fix next? 👇".
-- YouTube: `metadata.youtube = {type: "short", title: "<question> <emoji> | Bolto Problem #N #shorts", categoryId: "27", madeForKids: false, privacy: "public"}`; text = 2-3 sentence description + the comment question + `#shorts #science #physics` + 2-3 topic tags.
-- TikTok: `metadata.tiktok = {title: "Bolto Problem #N: <question>"}`; text = "Bolto Problem #N" + hooky one-liner + the comment question + `#science #learnontiktok #pixelart #fyp` + topic tags.
-- Instagram: `metadata.instagram = {type: "reel", shouldShareToFeed: true, firstComment: "What should Bolto fix next? Drop a problem below 👇"}`; text = "Bolto Problem #N" + 2-3 sentences + "Follow for more science problems, solved." + `#science #physics #pixelart #reels` + topic tags.
+- Three shorts a day, one per run. Slots (Asia/Riyadh, +03:00): 15:00, 19:00, 23:00. Schedule with `mode: customScheduled` for the first slot that is at least 30 minutes after you finish; if none is left today, use `shareNow`. Never leave more than 9 scheduled posts in Buffer (free plan limit 10).
+- Every post text ends with a call to comment, e.g. "What should Bolto try next? 👇".
+- YouTube: `metadata.youtube = {type: "short", title: "<hook question> <emoji> #shorts", categoryId: "24", madeForKids: false, privacy: "public"}`; text = 2-3 sentence description + the comment question + `#shorts #funfacts #pixelart` + 2-3 topic tags.
+- TikTok: `metadata.tiktok = {title: "<hook question>"}`; text = hooky one-liner + the comment question + `#funfacts #pixelart #fyp` + topic tags.
+- Instagram: `metadata.instagram = {type: "reel", shouldShareToFeed: true, firstComment: "What should Bolto try next? Drop an idea below 👇"}`; text = 2-3 fun sentences + "Follow Bolto for more." + `#pixelart #funfacts #reels` + topic tags.
 - Platform-specific hashtags only on their platform (no #learnontiktok on YouTube/Instagram).
 
 ## Rules
