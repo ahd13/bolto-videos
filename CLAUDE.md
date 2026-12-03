@@ -32,7 +32,7 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
   - TikTok `2bolt0`: `6b1182438541f09ecb30c45a`
   - Instagram `2bolt0` (business): `6b1183b78541f09ecb30d044`
 - Video URL (public, after push): `https://raw.githubusercontent.com/ahd13/bolto-videos/main/videos/<OUT>.mp4` (check it returns 200 first).
-- Schedule with `mode: customScheduled` and `dueAt` in Asia/Riyadh (+03:00) for today's slot: Sun 20:00, Tue 20:00, Thu 20:00, Fri 18:00, Sat 19:00. If the slot has already passed, use `shareNow`.
+- Schedule with `mode: customScheduled` and `dueAt` in Asia/Riyadh (+03:00) for today's slot: 20:00 every day, except Fri 18:00 and Sat 19:00 (one video per day, 7 per week). If the slot has already passed, use `shareNow`.
 - YouTube: `metadata.youtube = {type: "short", title: "<question> <emoji> #shorts", categoryId: "27", madeForKids: false, privacy: "public"}`; text = 2-3 sentence description + `#shorts #science #physics` + 2-3 topic tags.
 - TikTok: `metadata.tiktok = {title: "<question>"}`; text = hooky one-liner + `#science #learnontiktok #pixelart #fyp` + topic tags.
 - Instagram: `metadata.instagram = {type: "reel", shouldShareToFeed: true}`; text = 2-3 sentences + "Follow for more science problems, solved." + `#science #physics #pixelart #reels` + topic tags.
