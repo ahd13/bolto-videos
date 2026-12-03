@@ -26,6 +26,14 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 10. Tell Ahmed in one short Arabic message: the topic, the title, and when it goes live. If anything failed, say what and stop; never publish a broken video.
 11. On Saturdays also add a short weekly report (Arabic): use Buffer `get_aggregated_post_metrics` for each channel over the last 7 days (views, likes, comments, followers if available), name the best and worst video, and one suggestion for next week. Add good topic ideas from viewers' comments to `topics.md` when you can see them.
 
+## Sunday: weekly long video (YouTube only)
+After the daily video on **Sundays**, if at least 5 published Shorts are not yet in `compilations.md` (check `published.md`), make a long video:
+1. Write a spec JSON (see the docstring in `engine/compile_week.py`) with up to 10 of those episodes, oldest first: file, problem number, the question.
+   Title card: "BOLTO PROBLEMS #A-B". Run `python3 engine/compile_week.py spec.json` -> `videos/bolto_weekly_NN.mp4` and `build/<out>/chapters.txt`.
+2. Look at 2-3 frames. Commit and push the video (not the build folder).
+3. Publish on YouTube only via Buffer: `metadata.youtube = {type: "regularVideo", title: "Bolto Problems #A-B: <the most curious question> and more | Pixel Science", categoryId: "27", madeForKids: false, privacy: "public"}`, customScheduled for Sunday 21:00 (+03:00). Text: 2 sentences + "Chapters:" + the chapters.txt lines + "Subscribe for a new science problem every day." + `#science #physics #pixelart`.
+4. Add a line to `compilations.md` and push. Mention it in the message to Ahmed.
+
 ## Publishing with Buffer
 - Organization `6b1173b2aca325a64e1efbf0` ("My organization", free plan: max 10 scheduled posts at once, 3 channels).
 - Channels:
