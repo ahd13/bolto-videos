@@ -48,6 +48,7 @@ Format: a **story collection** like popular "stories" channels: one long video =
 - TikTok: `metadata.tiktok = {title: "<hook question>"}`; text = hooky one-liner + the comment question + `#funfacts #pixelart #fyp` + topic tags.
 - Instagram: `metadata.instagram = {type: "reel", shouldShareToFeed: true, firstComment: "What should Bolto try next? Drop an idea below 👇"}`; text = 2-3 fun sentences + "Follow Bolto for more." + `#pixelart #funfacts #reels` + topic tags.
 - Platform-specific hashtags only on their platform (no #learnontiktok on YouTube/Instagram).
+- If one platform fails (for example Instagram under review or disconnected), still publish on the others, and tell Ahmed which one failed and why.
 
 ## Rules
 - Original drawings only: no copyrighted characters, logos, real people, or real brand marks.
