@@ -43,3 +43,35 @@ Secrets (all zones):
 - Golden bolts: a secret room that only opens when you have all of them.
 - A hidden secret boss and a true ending when every card is found.
 - Map nodes show a small ? until you find a level's secret.
+
+## APPROVED DESIGN v2 (Ahmed, 2026-12-04) — replaces the "levels" idea above
+Mobile metroidvania (Android, Samsung Galaxy Store first), one connected open world, no level list.
+Never name or market it as like any other game. Original names, art and story only. No music, SFX only.
+
+### World (each area its own theme; only Dusk Town is sunset)
+Hub: **Dusk Town**, frozen at sunset.
+1. Echo Forest (sound): Giant Beetle -> Echo Horn (breaks cracked rock)
+2. Deep Sea (buoyancy): Octopus -> Bubble Helmet (dive)
+3. Volcano Island (pressure): Lava Dragon -> Steam Jets (double jump)
+4. Sky Islands (lift): Storm Eagle -> Glider Cape (glide)
+5. Ice Peaks (heat): Frost Yeti -> Heat Boots (melt ice)
+6. Robot City (magnetism): Mega Robot -> Magnet Gloves (pull steel, climb steel walls)
+7. Crystal Temple (light), SECRET, needs tools from 3 areas -> Light Lens (reveals hidden walls/secrets)
+8. Space Tower (gravity): final, Null
+
+### Main story: "The clock that stopped"
+The inventor Elio built the Great Engine that keeps nature's forces in balance, and Null, his robot companion.
+Elio died long ago, peacefully, of old age. Null's memory chip broke: he believes Elio only went out and will come back.
+So Null pulled out the force cores to stop time: if the day never ends, Elio will walk through the door like every sunset. That is why Dusk Town is stuck at sunset.
+Along the journey Bolto finds the pieces of **Elio's goodbye letter** to Null, which Null never read.
+Ending: Null reads the letter, accepts it, lets time move again, and for the first time in years **the sun rises**.
+
+### Side characters and side stories
+- Fizz: small bubble robot, Elio's helper, Bolto's companion, jokes and hints.
+- Granny Shell: tortoise; 7 lost babies, one per area -> heart pieces; all 7 -> fast travel.
+- Nova: rival explorer, Elio's granddaughter, becomes a friend, helps in the final.
+- Moe: crab merchant whose shop moves with you; find his sunken cargo.
+- Doodle: snail who draws and sells maps.
+
+### Secrets
+Fake walls, cracked walls, hidden rooms with Science Cards (one fact each), heart pieces (4 = +1 heart), letter pieces, golden-bolt room, secret boss.
