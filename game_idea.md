@@ -75,3 +75,15 @@ Ending: Null reads the letter, accepts it, lets time move again, and for the fir
 
 ### Secrets
 Fake walls, cracked walls, hidden rooms with Science Cards (one fact each), heart pieces (4 = +1 heart), letter pieces, golden-bolt room, secret boss.
+
+### Side stories with optional bosses (approved 2026-12-04)
+1. Sky Whales: wake 3 elder whales with sound -> boss Dark Abyss Whale -> ride whales (fast travel)
+2. Lightning Knights: Elio's old guard robots, duels -> boss Captain Volt -> lightning dash
+3. Pirate Crabs: Moe's treasure map pieces -> boss Admiral Crab on sunken ship -> Moe's best item
+4. Comet Child: lost space creature, escort it home -> boss Meteor Golem -> star shard (Space Tower secrets)
+5. Feuding Twins: fire salamander vs ice salamander, choose a side (secret: reconcile them) -> the other twin as boss
+6. Thief Gull: stole Granny Shell's last baby -> boss Giant Gull in its nest
+7. Baron Cog: rival inventor after the Great Engine, robot army in every area -> boss his giant machine
+8. Echo Bats: give them back their echo -> boss Blind Moth Queen
+9. Legendary boss: The First Storm (needs most side stories done)
+Note: the game hero will NOT be Bolto (Bolto stays the YouTube channel). New hero TBD.
