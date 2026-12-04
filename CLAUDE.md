@@ -27,7 +27,8 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 10. Tell Ahmed in one short Arabic message: the topic, the title, and when it goes live. If anything failed, say what and stop; never publish a broken video.
 11. On Saturdays, in the first run of the day only, also add a short weekly report (Arabic): use Buffer `get_aggregated_post_metrics` for each channel over the last 7 days (views, likes, comments, followers if available), name the best and worst video, and one suggestion for next week. Add good topic ideas from viewers' comments to `topics.md` when you can see them.
 
-## Daily long video (separate scheduled task, every day, YouTube only)
+## Long video (separate scheduled task, every 3 days, YouTube only)
+Runs on days 1, 4, 7, ... of each month (Ahmed's choice, 2026-12-04: one long video every 3 days so the shorts get YouTube's daily slots). Always schedule it before midnight Riyadh time, or it counts toward the next day's YouTube limit.
 Format: a **story collection** like popular "stories" channels: one long video = **3 separate stories, 8-9 minutes total** (about 2.5-3 minutes each; 8+ minutes allows mid-roll ads). Keep it tight: Ahmed prefers shorter and fun. Themes rotate (see `long_topics.md`): true survival stories, accidental inventions, weird history, legends & mysteries.
 1. Pick the first unchecked idea in `long_topics.md` (add new ideas in the rotation if fewer than 3 remain). Research every story on the web; names, dates and numbers must be real.
 2. Write `episodes/longNN_slug.py` with the widescreen engine (`WIDE = True`, `engine/pxw.py`, `engine/scenes_wide.py`), using `episodes/long01_break_physics.py` for the mechanics (title cards with a pixel wipe, beats with their own scenes, sfx). Each story: a title card ("STORY 3: THE POPSICLE"), 6-8 beats (setup, problem, twist, ending, a "wait, what?" fact), each beat with its own scene. Bolto narrates as a funny friend and appears in the scenes. Never a lesson tone.
@@ -42,6 +43,7 @@ Format: a **story collection** like popular "stories" channels: one long video =
   - TikTok `2bolt0`: `6b1182438541f09ecb30c45a`
   - Instagram `2bolt0` (business): `6b1183b78541f09ecb30d044`
 - Video URL (public, after push): `https://raw.githubusercontent.com/ahd13/bolto-videos/main/videos/<OUT>.mp4` (check it returns 200 first).
+- YouTube limit: Buffer allows only 3 YouTube posts per Riyadh calendar day, long videos included. Before posting to YouTube, count today's YouTube posts in Buffer (sent + scheduled). On a long-video day the long video goes out at 21:00, so the 23:00 short goes to TikTok and Instagram only (note it in published.md). Shorts come first on YouTube, the long video last.
 - Three shorts a day, one per run. Slots (Asia/Riyadh, +03:00): 15:00, 19:00, 23:00. Schedule with `mode: customScheduled` for the first slot that is at least 30 minutes after you finish; if none is left today, use `shareNow`. Never leave more than 9 scheduled posts in Buffer (free plan limit 10).
 - Thumbnail: set `assets[0].video.metadata.thumbnailOffset` (milliseconds) to the most eye-catching moment (the crash, the big title, Bolto's funniest face), never the outro. YouTube otherwise picks a random frame.
 - Every post text ends with a call to comment, e.g. "What should Bolto try next? 👇".
