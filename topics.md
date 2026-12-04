@@ -1,6 +1,6 @@
 # Topic backlog: fun first, the fact is hidden inside
 Mix formats at random. Tick a topic with [x] once it is published. Add new ideas at the end (no repeats).
-Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / EVERY TYPE OF (relatable comedy) / BOLTO TRIES (challenge or survival story) / MYTH OR TRUE (bust a famous myth).
+Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / EVERY TYPE OF (relatable comedy) / BOLTO TRIES (challenge or survival story) / MYTH OR TRUE (bust a famous myth) / TRUE STORY (a real crazy story, 60-90 s).
 
 - [x] Why are dams thick at the bottom?
 - [x] WHAT IF: What if you didn't sleep for a week?
@@ -8,36 +8,47 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [ ] EVERY TYPE OF: Every type of student in an exam
 - [ ] BOLTO TRIES: Bolto tries to survive 24 hours in the desert
 - [ ] WHAT IF: What if the Earth stopped spinning for one second?
+- [ ] TRUE STORY: The man who survived both atomic bombs (Tsutomu Yamaguchi, 1945)
 - [ ] BRAIN: Why do you forget why you walked into a room?
 - [ ] MYTH OR TRUE: Do goldfish really have a 3-second memory?
 - [ ] WHAT IF: What if you ate only burgers for 30 days?
+- [ ] TRUE STORY: The dog who waited at the station for almost 10 years (Hachiko)
 - [ ] EVERY TYPE OF: Every type of gamer
 - [ ] BRAIN: Why do onions make you cry?
 - [ ] BOLTO TRIES: Bolto tries to survive on the Titanic
+- [ ] TRUE STORY: The day a wave of molasses flooded Boston (1919)
 - [ ] WHAT IF: What if the internet disappeared for a whole day?
 - [ ] BRAIN: Why do you think of the perfect comeback too late?
 - [ ] MYTH OR TRUE: Can you see the Great Wall of China from space?
+- [ ] TRUE STORY: Australia's army vs the emus, and the emus won (1932)
 - [ ] EVERY TYPE OF: Every type of person at the gym
 - [ ] WHAT IF: What happens if you swallow gum?
 - [ ] BRAIN: Why does your stomach growl?
+- [ ] TRUE STORY: The boy who built a windmill from junk to save his village (William Kamkwamba)
 - [ ] BOLTO TRIES: Bolto tries to survive a zombie apocalypse using science
 - [ ] WHAT IF: What if you fell into a black hole?
 - [ ] BRAIN: Why is yawning contagious?
+- [ ] TRUE STORY: The craziest Olympic marathon ever (St. Louis 1904)
 - [ ] MYTH OR TRUE: Do we only use 10% of our brain?
 - [ ] EVERY TYPE OF: Every type of friend in a group chat
 - [ ] WHAT IF: What if the Moon disappeared?
+- [ ] TRUE STORY: The con man who sold the Eiffel Tower (Victor Lustig, 1925)
 - [ ] BRAIN: Why does time fly when you're having fun?
 - [ ] BOLTO TRIES: Bolto tries to live one day in the Middle Ages
 - [ ] WHAT IF: What if humans could make food from sunlight like plants?
+- [ ] TRUE STORY: The day the Mona Lisa vanished from the Louvre (1911)
 - [ ] BRAIN: Why do you get brain freeze?
 - [ ] MYTH OR TRUE: Does lightning never strike the same place twice?
 - [ ] EVERY TYPE OF: Every type of driver
+- [ ] TRUE STORY: Apollo 13: fixing a spaceship with tape and socks (1970)
 - [ ] WHAT IF: What if you shrank to the size of an ant?
 - [ ] BRAIN: Why does your voice sound weird in recordings?
 - [ ] BOLTO TRIES: Bolto tries one full day without his phone
+- [ ] TRUE STORY: The baker who survived hours in the freezing sea after the Titanic (Charles Joughin)
 - [ ] WHAT IF: What if everyone on Earth jumped at the same time?
 - [ ] BRAIN: Why do we dream?
 - [ ] MYTH OR TRUE: Does cracking your knuckles cause arthritis?
+- [ ] TRUE STORY: The town that has been burning underground for 60 years (Centralia)
 - [ ] EVERY TYPE OF: Every type of teacher
 - [ ] WHAT IF: What if you could hold your breath for an hour?
 - [ ] BRAIN: Why do songs get stuck in your head?
