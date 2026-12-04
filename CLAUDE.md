@@ -43,6 +43,7 @@ Format: a **story collection** like popular "stories" channels: one long video =
   - Instagram `2bolt0` (business): `6b1183b78541f09ecb30d044`
 - Video URL (public, after push): `https://raw.githubusercontent.com/ahd13/bolto-videos/main/videos/<OUT>.mp4` (check it returns 200 first).
 - Three shorts a day, one per run. Slots (Asia/Riyadh, +03:00): 15:00, 19:00, 23:00. Schedule with `mode: customScheduled` for the first slot that is at least 30 minutes after you finish; if none is left today, use `shareNow`. Never leave more than 9 scheduled posts in Buffer (free plan limit 10).
+- Thumbnail: set `assets[0].video.metadata.thumbnailOffset` (milliseconds) to the most eye-catching moment (the crash, the big title, Bolto's funniest face), never the outro. YouTube otherwise picks a random frame.
 - Every post text ends with a call to comment, e.g. "What should Bolto try next? 👇".
 - YouTube: `metadata.youtube = {type: "short", title: "<hook question> <emoji> #shorts", categoryId: "24", madeForKids: false, privacy: "public"}`; text = 2-3 sentence description + the comment question + `#shorts #funfacts #pixelart` + 2-3 topic tags.
 - TikTok: `metadata.tiktok = {title: "<hook question>"}`; text = hooky one-liner + the comment question + `#funfacts #pixelart #fyp` + topic tags.
