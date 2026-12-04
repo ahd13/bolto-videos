@@ -5,7 +5,7 @@ Never depict prophets or religious figures. Real people may be shown only as gen
 Tick with [x] when published.
 
 - [x] Bolto Tries to Break the Laws of Physics (game format, before the story format)
-- [ ] TRUE SURVIVAL: 3 People Who Survived the Impossible
+- [x] TRUE SURVIVAL: 3 People Who Survived the Impossible (2026-12-04, long02_survived, YouTube 21:00)
 - [ ] ACCIDENTAL INVENTIONS: 3 Inventions That Happened by Accident (microwave, penicillin, popsicle)
 - [ ] WEIRD HISTORY: 3 Real Moments in History That Sound Fake
 - [ ] LEGENDS & MYSTERIES: 3 Mysteries Nobody Has Solved
