@@ -5,7 +5,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] Why are dams thick at the bottom?
 - [x] WHAT IF: What if you didn't sleep for a week?
 - [x] BRAIN: Why do you jerk awake right when you're falling asleep?
-- [ ] EVERY TYPE OF: Every type of student in an exam
+- [x] EVERY TYPE OF: Every type of student in an exam
 - [ ] BOLTO TRIES: Bolto tries to survive 24 hours in the desert
 - [ ] WHAT IF: What if the Earth stopped spinning for one second?
 - [ ] TRUE STORY: The man who survived both atomic bombs (Tsutomu Yamaguchi, 1945)
