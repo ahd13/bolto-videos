@@ -3,3 +3,4 @@
 |---|---|---|---|
 | 2026-12-03 | videos/bolto_01_dams.mp4 | Why Are Dams So Thick at the Bottom? | YouTube, TikTok, Instagram |
 | 2026-12-04 | videos/bolto_02_no_sleep.mp4 | What If You Didn't Sleep for a Week? | YouTube, TikTok, Instagram (15:00 +03:00) |
+| 2026-12-04 | videos/bolto_03_sleep_jerk.mp4 | Why Do You Jerk Awake When Falling Asleep? | TikTok, Instagram (19:00 +03:00); YouTube skipped: Buffer limit 3 YouTube posts/day reached |

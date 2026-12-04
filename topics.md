@@ -4,7 +4,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 
 - [x] Why are dams thick at the bottom?
 - [x] WHAT IF: What if you didn't sleep for a week?
-- [ ] BRAIN: Why do you jerk awake right when you're falling asleep?
+- [x] BRAIN: Why do you jerk awake right when you're falling asleep?
 - [ ] EVERY TYPE OF: Every type of student in an exam
 - [ ] BOLTO TRIES: Bolto tries to survive 24 hours in the desert
 - [ ] WHAT IF: What if the Earth stopped spinning for one second?
