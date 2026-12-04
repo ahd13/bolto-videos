@@ -23,3 +23,23 @@ Run and jump like a classic platformer, but every level has a science puzzle you
 
 ## Tech
 Single HTML5 canvas page, pixel art drawn with the same palette, hosted free (GitHub Pages or a Claude artifact), mobile touch controls.
+
+## Zones, tools and secrets (Ahmed, 2026-12-04)
+Every zone = 20 levels: mini-boss at 10, zone boss at 20. Beating the zone boss gives a **science tool**.
+Each tool opens **secret places in earlier zones** (go back and explore, Hollow Knight style).
+
+| Zone | Boss (20) | Tool you get | Science | What it opens |
+|---|---|---|---|---|
+| 1 Water Valley | Giant Squid Pump | Bubble Helmet | air pressure / buoyancy | dive underwater without getting hurt: underwater caves |
+| 2 Sky Cliffs | Storm Eagle | Glider Cape | lift (air under a wing) | glide over very wide gaps to far ledges |
+| 3 Lab City | Mega Robot | Magnet Gloves | magnetism | pull steel crates from far, climb steel walls, open steel gates |
+| 4 Ice Peaks | Frost Yeti | Heat Boots | heat and melting | melt ice walls hiding rooms |
+| 5 Outer Space | Black Hole Bot | Gravity Flipper | gravity | walk on ceilings: the last secrets everywhere |
+
+Secrets (all zones):
+- Fake walls you can walk through, and cracked walls (hit them with a falling steel crate).
+- Hidden rooms with **Science Cards**: one surprising fact each (the same voice as the channel), shown in a card album.
+- **Heart pieces**: 4 pieces = +1 max heart.
+- Golden bolts: a secret room that only opens when you have all of them.
+- A hidden secret boss and a true ending when every card is found.
+- Map nodes show a small ? until you find a level's secret.
