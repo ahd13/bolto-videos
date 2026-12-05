@@ -46,8 +46,21 @@ def tts(lines, workdir):
     return durs
 
 EP = None
+def vo_envelopes(workdir, n):
+    """Loudness of each narration line per video frame (0..1), so mouths can follow the voice."""
+    out = {}
+    for i in range(n):
+        d, sr = sf.read(os.path.join(workdir, f"vo{i+1}.wav"))
+        if d.ndim > 1: d = d.mean(axis=1)
+        hop = int(sr / px.FPS); m = len(d) // hop
+        r = np.sqrt(np.mean(d[: m * hop].reshape(m, hop) ** 2, axis=1)) if m else np.zeros(1)
+        r = r / max(1e-6, np.percentile(r, 95)); r = np.clip(r, 0, 1)
+        out[i] = np.maximum(r, np.concatenate([[0], r[:-1]]) * 0.6)  # a little hold so the mouth doesn't flicker
+    return out
+
 def render_scene(args):
     i, dur, workdir = args
+    _px_tall.SCENE_I = i
     n = int(round(dur * px.FPS)); tmp = os.path.join(workdir, f"scene{i+1}.tmp.mp4")
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{px.W}x{px.H}", "-r", str(px.FPS), "-i", "-",
                            "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
@@ -74,10 +87,13 @@ def main():
     workdir = os.path.join(ROOT, "build", EP.OUT); os.makedirs(workdir, exist_ok=True)
     durs = tts(EP.VOICE, workdir); json.dump(durs, open(os.path.join(workdir, "durs.json"), "w"))
     print("durations", durs, "total", round(sum(durs), 2))
+    _px_tall.VO_ENV.update(vo_envelopes(workdir, len(durs)))
     if "--stills" in sys.argv:
         times = getattr(EP, "STILLS", None) or [d * 0.7 for d in durs]
         tw, th = (480, 270) if px.W > px.H else (270, 480)
-        tiles = [EP.SCENES[i](min(times[i], durs[i] - 0.05), durs[i]).resize((tw, th)) for i in range(len(durs))]
+        tiles = []
+        for i in range(len(durs)):
+            _px_tall.SCENE_I = i; tiles.append(EP.SCENES[i](min(times[i], durs[i] - 0.05), durs[i]).resize((tw, th)))
         cols = 4; rows = (len(tiles) + cols - 1) // cols
         sheet = Image.new("RGB", (tw * cols, th * rows))
         for i, t in enumerate(tiles): sheet.paste(t, ((i % cols) * tw, (i // cols) * th))
