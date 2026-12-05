@@ -7,7 +7,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] BRAIN: Why do you jerk awake right when you're falling asleep?
 - [x] EVERY TYPE OF: Every type of student in an exam
 - [x] BOLTO TRIES: Bolto tries to survive 24 hours in the desert
-- [ ] WHAT IF: What if the Earth stopped spinning for one second?
+- [x] WHAT IF: What if the Earth stopped spinning for one second?
 - [ ] TRUE STORY: The man who survived both atomic bombs (Tsutomu Yamaguchi, 1945)
 - [ ] BRAIN: Why do you forget why you walked into a room?
 - [ ] MYTH OR TRUE: Do goldfish really have a 3-second memory?

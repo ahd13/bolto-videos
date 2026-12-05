@@ -6,3 +6,4 @@
 | 2026-12-04 | videos/bolto_03_sleep_jerk.mp4 | Why Do You Jerk Awake When Falling Asleep? | TikTok, Instagram (19:00 +03:00); YouTube skipped: Buffer limit 3 YouTube posts/day reached |
 | 2026-12-04 | videos/bolto_04_exam_types.mp4 | Which Student Are You in an Exam? | TikTok, Instagram (23:00 +03:00); YouTube skipped: Buffer limit 3 YouTube posts/day reached |
 | 2026-12-05 | videos/bolto_05_desert.mp4 | Could You Survive 24 Hours in the Desert? | YouTube, TikTok, Instagram (15:00 +03:00) |
+| 2026-12-05 | videos/bolto_06_earth_stops.mp4 | What If Earth Stopped Spinning for 1 Second? | YouTube, TikTok, Instagram (19:00 +03:00) |
