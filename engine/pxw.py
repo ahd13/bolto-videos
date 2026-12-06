@@ -49,7 +49,18 @@ def vgrad(c1, c2, h=H):
 
 class C:
     def __init__(self, bg):
-        self.im = bg.copy(); self.d = ImageDraw.Draw(self.im); self.d.fontmode = "1"; self.caps = []
+        self.im = bg.copy(); self.d = ImageDraw.Draw(self.im); self.d.fontmode = "1"; self.caps = []; self.cam = None
+    def camera(self, zoom=1.0, fx=960, fy=540, sx=0, sy=0):
+        """Camera for this frame: zoom in on (fx, fy) and/or shake by (sx, sy) logical px. Captions stay fixed."""
+        self.cam = (zoom, fx, fy, sx, sy)
+    def shake(self, t, t0, dur=0.25, amp=12, zoom=1.0, fx=960, fy=540):
+        """Screen shake starting at t0 that decays over dur (amp in logical px, snapped to the pixel grid)."""
+        u = t - t0
+        if 0 <= u < dur:
+            k = (1 - u / dur) * amp
+            sx = round(k * math.sin(u * 90) / 6) * 6; sy = round(k * math.cos(u * 77) / 6) * 6
+            self.camera(max(zoom, 1.04), fx, fy, sx, sy)
+        elif zoom != 1.0: self.camera(zoom, fx, fy)
     def ell(self, cx, cy, rx, ry, fill=None, ol=INK, w=6):
         self.d.ellipse([(cx - rx) * S, (cy - ry) * S, (cx + rx) * S, (cy + ry) * S], fill=fill, outline=ol if w else None, width=max(1, round(w * S)))
     def poly(self, pts, fill=None, ol=INK, w=6):
@@ -75,6 +86,12 @@ class C:
         self.poly([(x1, y1), (bx + px * w * 1.5, by + py * w * 1.5), (bx - px * w * 1.5, by - py * w * 1.5)], fill=col, ol=None, w=0)
     def out(self):
         im = self.im.resize((W, H), Image.NEAREST)
+        if self.cam:
+            z, fx, fy, sx, sy = self.cam
+            bw, bh = W / z, H / z
+            x0 = min(max(fx - bw / 2, 0), W - bw) + sx; y0 = min(max(fy - bh / 2, 0), H - bh) + sy
+            x0 = min(max(x0, 0), W - bw); y0 = min(max(y0, 0), H - bh)
+            im = im.resize((W, H), Image.NEAREST, box=(x0, y0, x0 + bw, y0 + bh))
         if self.caps:
             d = ImageDraw.Draw(im); d.fontmode = "1"
             for txt, x, y, sz, col in self.caps:

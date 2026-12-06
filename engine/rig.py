@@ -9,6 +9,8 @@
 - walk: walk-cycle phase in cycles (use distance travelled / stride so feet don't slide); None = standing.
 - talk: True -> mouth follows the narration audio of the current scene (px.vo_level); float 0..1 -> fixed opening.
 - idle breathing and automatic blinking are always on (pass blink=True/False to force).
+- run: True -> bigger steps, bouncier body, pumping arms (use with walk). sit: True -> sitting pose; the seat top
+        must be at feet - rig.SEAT * scale (feet stay on the floor in front of the chair).
 - jump: 0..1 tucks the legs; squash: (sx, sy) squash and stretch around the feet (e.g. (1.15, 0.85) on landing).
 Design is unchanged (black hoodie with yellow bolt, brown hair, black glasses, white sneakers).
 """
@@ -22,6 +24,8 @@ G = SP.PAL["G"]; Gg = SP.PAL["g"]
 OX, OY, IW, IH = 10, 12, 52, 60          # sprite rows/cols are offset by (OX, OY) inside a 52x60 image
 SH_L, SH_R = (5.5, 23.5), (25.5, 23.5)   # shoulder joints (sprite px)
 UP_LEN, FORE_LEN = 4.6, 4.2
+SIT_DROP = 5                             # sitting lowers the body 5 sprite px
+SEAT = SIT_DROP * 6                      # logical px: put the chair seat top at feet - SEAT * scale
 
 PRESETS = {
     "down":  ((8, 0), (8, 0)),
@@ -79,9 +83,9 @@ def _arm(d, sh, side, ang):
     d.rectangle([round(x) - 2, round(y) - 1, round(x) + 1, round(y) + 2], fill=K)
     d.rectangle([round(x) - 1, round(y), round(x), round(y) + 1], fill=SKN)
 
-def _leg(d, x0, lift, out, side):
+def _leg(d, x0, lift, out, side, hip=36):
     """Front-view leg: pants from the hip down, sneaker at the bottom; lift raises the foot (knee comes up)."""
-    hip = 36; foot = 45 - lift
+    foot = 45 - lift
     x1 = x0 + out * side
     top = [(x0, hip), (x0 + 7, hip), (x1 + 7, foot - 3), (x1, foot - 3)]
     d.polygon([(x + OX, y + OY) for x, y in top], fill=P_, outline=K)
@@ -91,7 +95,7 @@ def _leg(d, x0, lift, out, side):
     d.rectangle([sx0 + 1 + OX, foot - 2 + OY, sx1 - 1 + OX, foot - 2 + OY], fill=G)
     d.rectangle([sx0 + 1 + OX, foot - 1 + OY, sx1 - 1 + OX, foot - 1 + OY], fill=Gg)
 
-def frame_img(t, arms="down", walk=None, talk=False, mouth="smile", look=0, blink=None, wink=False, jump=0.0):
+def frame_img(t, arms="down", walk=None, talk=False, mouth="smile", look=0, blink=None, wink=False, jump=0.0, run=False, sit=False):
     """Returns (RGBA image in sprite pixels, body bob in sprite px)."""
     if blink is None: blink = (t % 3.7) < 0.12
     lvl = px.vo_level(t) if talk is True else (float(talk) if talk else 0.0)
@@ -103,14 +107,20 @@ def frame_img(t, arms="down", walk=None, talk=False, mouth="smile", look=0, blin
     if walk is not None:
         ph = walk % 1.0
         s = math.sin(ph * 2 * math.pi)
-        liftL = round(max(0, s) * 3); liftR = round(max(0, -s) * 3)
-        bob = -1 if abs(s) > 0.5 else 0
-        if arms == "down": arms = ((10 + 22 * max(0, -s), 10), (10 + 22 * max(0, s), 10))
+        lift = 4 if run else 3
+        liftL = round(max(0, s) * lift); liftR = round(max(0, -s) * lift)
+        bob = (-2 if run else -1) if abs(s) > 0.5 else 0
+        if arms == "down":
+            if run: arms = ((25 + 45 * max(0, -s), 80), (25 + 45 * max(0, s), 80))
+            else: arms = ((10 + 22 * max(0, -s), 10), (10 + 22 * max(0, s), 10))
     elif jump:
         liftL = liftR = round(3 * jump); outL = outR = 1
     else:
         bob = -1 if (t % 1.6) < 0.8 else 0     # breathing
-    _leg(d, 7, liftL, outL, -1); _leg(d, 17, liftR, outR, 1)
+    hip = 36
+    if sit: hip = 36 + SIT_DROP; bob = SIT_DROP + (0 if (t % 1.6) < 0.8 else -1); liftL = liftR = 0
+    if not sit: hip = 36 + bob          # legs always start right under the hoodie (no gap when the body bobs)
+    _leg(d, 7, liftL, outL, -1, hip); _leg(d, 17, liftR, outR, 1, hip)
     body = _body_img(look, bool(blink), wink, m)
     im.alpha_composite(body.crop((0, 0, 32, 36)), (OX, OY + bob))
     al, ar = _arm_angles(arms, t)
@@ -129,3 +139,16 @@ def bolto_anim(c, cx, feet, t, scale=1, flip=False, squash=None, **kw):
         nw, nh = max(1, round(im.width * sx)), max(1, round(im.height * sy))
         im = im.resize((nw, nh), Image.NEAREST); fx *= sx; fy *= sy
     c.im.paste(im, (round(cx * px.S - fx), round(feet * px.S - fy)), im)
+
+def hop(t, t0, air=0.55, h=300):
+    """Jump timing with anticipation and squash/stretch. Returns (dy, squash, state):
+    dy = how far above the ground the feet are (logical px, subtract from feet), squash for bolto_anim,
+    state in "before", "crouch", "air", "land", "after". Pass jump=1.0 to bolto_anim while state == "air"."""
+    u = t - t0
+    if u < 0: return 0, None, "before"
+    if u < 0.14: return 0, (1.12, 0.86), "crouch"
+    if u < 0.14 + air:
+        a = (u - 0.14) / air
+        return h * 4 * a * (1 - a), ((0.9, 1.1) if a < 0.5 else None), "air"
+    if u < 0.30 + air: return 0, (1.2, 0.8), "land"
+    return 0, None, "after"
