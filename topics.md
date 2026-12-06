@@ -9,7 +9,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] BOLTO TRIES: Bolto tries to survive 24 hours in the desert
 - [x] WHAT IF: What if the Earth stopped spinning for one second?
 - [x] TRUE STORY: The man who survived both atomic bombs (Tsutomu Yamaguchi, 1945)
-- [ ] BRAIN: Why do you forget why you walked into a room?
+- [x] BRAIN: Why do you forget why you walked into a room?
 - [ ] MYTH OR TRUE: Do goldfish really have a 3-second memory?
 - [ ] WHAT IF: What if you ate only burgers for 30 days?
 - [ ] TRUE STORY: The dog who waited at the station for almost 10 years (Hachiko)
