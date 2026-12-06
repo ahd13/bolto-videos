@@ -9,4 +9,5 @@
 | 2026-12-05 | videos/bolto_06_earth_stops.mp4 | What If Earth Stopped Spinning for 1 Second? | YouTube, TikTok, Instagram (19:00 +03:00) |
 | 2026-12-05 | videos/bolto_07_two_bombs.mp4 | He Survived BOTH Atomic Bombs?! | YouTube, TikTok, Instagram (23:00 +03:00) |
 | 2026-12-06 | videos/bolto_08_doorway.mp4 | Why Do You Forget Why You Walked Into a Room? | YouTube, TikTok, Instagram (15:00 +03:00) |
-| 2026-12-06 | videos/bolto_09_goldfish.mp4 | Do Goldfish Really Have a 3-Second Memory? | YouTube, TikTok, Instagram (19:00 +03:00) |
+| 2026-12-06 | videos/bolto_09_goldfish.mp4 | Do Goldfish Really Have a 3-Second Memory? | TikTok, Instagram (19:00 +03:00); YouTube FAILED: Buffer "daily posting limit reached" (Buffer seems to count a rolling 24 h, not the Riyadh day) |
+| 2026-12-06 | videos/bolto_10_burgers.mp4 | What If You Ate Only Burgers for 30 Days? | TikTok, Instagram (23:00 +03:00), YouTube (23:05 +03:00) |
