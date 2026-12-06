@@ -25,8 +25,12 @@ def title(c, t, txt, y=250, col=(255, 214, 64), fg=INK):
     c.rect(540 - wdt / 2 * p, y - 70, 540 + wdt / 2 * p, y + 70, fill=col, w=8, r=30)
     if p > 0.6: c.text(txt, 540, y, 70, fill=fg, sw=0)
 
-def sky(t, sunx=860, suny=1200, clouds=True):
-    """Sunset (Maghrib) sky with twinkling stars, low sun and pink clouds."""
+def sky(t, sunx=860, suny=1200, clouds=True, kind="sunset", **kw):
+    """Sky for the scene. kind="sunset" (default): Maghrib sky with twinkling stars, low sun and pink clouds.
+    Other kinds (day, noon, golden, dawn, night, dusk_city, storm, overcast, space, underwater): see engine/skies.py."""
+    if kind != "sunset":
+        import skies
+        return skies.make(px, t, kind, sunx=kw.get("sx"), suny=kw.get("sy"), clouds=clouds, **{k: v for k, v in kw.items() if k not in ("sx", "sy")})
     c = C(SKY); stars(c, t); sun(c, sunx, suny)
     if clouds: cloud(c, 120, 560 + 6 * math.sin(t), 0.9); cloud(c, 760, 720, 0.7)
     return c

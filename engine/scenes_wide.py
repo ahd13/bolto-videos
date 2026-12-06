@@ -16,7 +16,11 @@ def bolto(c, cx, feet, scale=1, flip=False, rot=0, **kw):
     im = _spc[key]
     c.im.paste(im, (round(cx * S - im.width / 2), round(feet * S - im.height)), im)
 
-def sky(t, sunx=1600, suny=860, clouds=True):
+def sky(t, sunx=1600, suny=860, clouds=True, kind="sunset", **kw):
+    """kind="sunset" (default) or any sky in engine/skies.py (day, night, storm, space, ...)."""
+    if kind != "sunset":
+        import skies
+        return skies.make(px, t, kind, sunx=kw.get("sx"), suny=kw.get("sy"), clouds=clouds, **{k: v for k, v in kw.items() if k not in ("sx", "sy")})
     c = C(SKY); stars(c, t); sun(c, sunx, suny)
     if clouds: cloud(c, 200, 330 + 6 * math.sin(t), 0.9); cloud(c, 1300, 260, 0.7)
     return c

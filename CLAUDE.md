@@ -6,7 +6,13 @@ Talk to Ahmed in Saudi Arabic dialect. Videos are in English for a global audien
 
 ## The look (do not change without Ahmed's OK)
 - **Pixel art** like 2D retro games: everything drawn through `engine/px.py` (180x320 canvas, 6px pixels) and the `Press Start 2P` font.
-- **Sunset / Maghrib** sky: purple at the top, orange-yellow near the horizon, twinkling stars, low sun, pink clouds (`scenes_lib.sky()`).
+- **Sky changes with the place and time (Ahmed, 2026-12-06).** `sky(t, kind=...)` in `scenes_lib` / `scenes_wide`:
+  `sunset` (the signature Maghrib sky: purple top, orange horizon, stars, low sun, pink clouds), `day`, `noon` (hot
+  desert), `golden`, `dawn`, `night`, `dusk_city`, `storm` (rain + lightning), `overcast` (+`snow=True`), `space`,
+  `underwater` (see `engine/skies.py`). Pick the one that fits each scene's place and time (a story at 8:15 a.m. is
+  `day`, a shelter at night is `night`, Antarctica is `overcast` with snow), and vary it inside an episode when the story
+  moves. Keep `sunset` for the hook/outro and scenes with no particular time. Match the ground to the sky (darker at
+  night, sand at noon, seabed underwater, grey rock in space).
 - **Bolto** = the pixel sprite in `engine/sprite.py`: black hoodie with a yellow lightning bolt, brown hair, black glasses, white sneakers. Youthful and smart, NOT a scientist (no lab coat, no hard hat). Never redesign him in an episode; draw him with `rig.bolto_anim()` (same design, animated; expressions `mouth="grin"|"smile"|"o"`, `wink`, `look`). The old `scenes_lib.bolto()` is only for old episodes.
 - **Everything moves (Ahmed, 2026-12-06: "no motion, everyone is a statue" is not OK).** Use the animated rig, never the
   old still sprite: `from rig import bolto_anim, hop, SEAT` and `from people import person` (see the docstrings in
