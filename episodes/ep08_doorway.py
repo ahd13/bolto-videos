@@ -14,6 +14,7 @@ import math, random
 import px
 from px import C, W, INK, ease, back, lerp, caption, stars, sun
 from scenes_lib import sky, title, big_x, check
+from props import door as door_leaf
 from rig import bolto_anim, hop, SEAT
 from people import person
 
@@ -111,10 +112,10 @@ def room(c, t, leaf=True):
     # partition wall with the doorway
     c.rect(DOOR_X - 36, -10, DOOR_X + 36, DOOR_TOP, fill=(120, 84, 60), w=6)
     c.rect(DOOR_X - 52, DOOR_TOP - 30, DOOR_X + 52, DOOR_TOP, fill=(240, 236, 228), w=6)
-    if leaf:
-        c.poly([(DOOR_X + 36, DOOR_TOP), (DOOR_X + 120, DOOR_TOP - 24), (DOOR_X + 120, FLOOR + 22), (DOOR_X + 36, FLOOR)], fill=DOOR, w=6)
-        c.poly([(DOOR_X + 52, DOOR_TOP + 40), (DOOR_X + 104, DOOR_TOP + 22), (DOOR_X + 104, DOOR_TOP + 160), (DOOR_X + 52, DOOR_TOP + 170)], fill=DOORD, w=0)
-        c.ell(DOOR_X + 104, 1060, 10, 12, fill=YEL, w=4)
+    for jx in (DOOR_X - 52, DOOR_X + 36):  # door frame jambs down to the floor
+        c.rect(jx, DOOR_TOP, jx + 16, FLOOR - 24, fill=(240, 236, 228), w=5)
+    if leaf:  # leaf swung open into the kitchen, standing on the floor (engine/props.py)
+        door_leaf(c, DOOR_X + 52 + 75, FLOOR - 24, w=150, h=FLOOR - 24 - DOOR_TOP, open_=0.85, hinge="left", col=DOOR)
 
 def kitchen(c, t):
     c.rect(900, 860, 1070, FLOOR, fill=(240, 244, 248), w=7, r=10)       # fridge
@@ -147,8 +148,8 @@ def lane(c, t, top, floor, door, label):
     c.rect(40, floor, 1040, floor + 46, fill=(130, 128, 150), w=7)
     if door:
         c.rect(DOOR_X - 30, top, DOOR_X + 30, floor - 320, fill=(120, 84, 60), w=6)
-        c.poly([(DOOR_X + 30, floor - 320), (DOOR_X + 96, floor - 340), (DOOR_X + 96, floor + 16), (DOOR_X + 30, floor)], fill=DOOR, w=6)
-        c.ell(DOOR_X + 82, floor - 150, 9, 10, fill=YEL, w=4)
+        for jx in (DOOR_X - 46, DOOR_X + 30): c.rect(jx, floor - 320, jx + 16, floor, fill=(240, 236, 228), w=5)
+        door_leaf(c, DOOR_X + 46 + 65, floor, w=130, h=320, open_=0.85, hinge="left", col=DOOR)
     c.rect(56, top + 16, 380, top + 74, fill=(60, 64, 96), w=5, r=12)
     c.text(label, 218, top + 46, 30, fill=YEL if door else (140, 220, 255), sw=0)
 
