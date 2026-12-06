@@ -29,15 +29,17 @@ def load(path):
         import pxw; px = pxw
     px.KEY |= set(getattr(m, "KEY", set())); return m
 
+VOICE_NAME = "am_michael"   # narrator voice (Ahmed kept sample 1 "Michael" after hearing 12 samples, 2026-12-06)
+
 def tts(lines, workdir):
     from kokoro_onnx import Kokoro
     k = None; durs = []
     for i, t in enumerate(lines):
         f = os.path.join(workdir, f"vo{i+1}.wav")
-        h = hashlib.md5(t.encode()).hexdigest()[:10]; hf = f + "." + h
+        h = hashlib.md5((VOICE_NAME + "|" + t).encode()).hexdigest()[:10]; hf = f + "." + h
         if not (os.path.exists(f) and os.path.exists(hf)):
             if k is None: k = Kokoro(os.path.join(HERE, "models/kokoro.onnx"), os.path.join(HERE, "models/voices.bin"))
-            a, sr = k.create(t, voice="am_michael", speed=1.05, lang="en-us")
+            a, sr = k.create(t, voice=VOICE_NAME, speed=1.05, lang="en-us")
             a = np.concatenate([a, np.zeros(int(sr * 0.3), dtype=a.dtype)]); sf.write(f, a, sr)
             for old in os.listdir(workdir):
                 if old.startswith(f"vo{i+1}.wav."): os.remove(os.path.join(workdir, old))
@@ -119,7 +121,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "videos"), exist_ok=True)
     final = os.path.join(ROOT, "videos", EP.OUT + ".mp4"); tmp = os.path.join(workdir, "final.tmp.mp4")
     run("-i", "video.mp4", "-i", "vo.wav", "-i", "sfx.wav", "-filter_complex",
-        "[1:a]volume=1.0[v];[2:a]volume=0.7[s];[v][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95,loudnorm=I=-15:TP=-1.5[a]",
+        "[1:a]equalizer=f=3500:t=q:w=1:g=3,acompressor=threshold=0.1:ratio=3:attack=5:release=80,volume=1.0[v];[2:a]volume=0.7[s];[v][s]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95,loudnorm=I=-15:TP=-1.5[a]",
         "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", tmp)
     os.replace(tmp, final); print("final", final, round(S[-1], 2), "s")
 
