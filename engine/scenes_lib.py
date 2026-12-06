@@ -68,3 +68,21 @@ def outro(t, dur, cap_line):
         c.rect(540 - 420 * pp, 1260 - 70 * pp, 540 + 420 * pp, 1260 + 70 * pp, fill=(230, 50, 60), w=8, r=70)
         c.text("FOLLOW FOR MORE", 540, 1262, 56, sw=0)
     px.caption(c, cap_line, dur, t, y=1520); return c.out()
+
+def comment_ask(c, t, a, b, q="COMMENT:", y=560):
+    """Comment-bait card (Ahmed, 2026-12-06: get viewers commenting). A speech-bubble card that pops in and wiggles:
+    small question label on top, then two big answers side by side, e.g. comment_ask(c, t, "YES", "NO").
+    Use it in the scene where Bolto asks the closing question (before the outro). Keep a and b <= 5 chars each and q <= 16 chars."""
+    p = back(t / 0.35)
+    if p <= 0: return
+    wig = 4 * math.sin(t * 9)
+    w, h = 430 * p, 150 * p
+    c.rect(540 - w, y - h + wig, 540 + w, y + h + wig, fill=(255, 255, 255), w=8, r=30)
+    c.poly([(470, y + h + wig - 4), (540, y + h + wig - 4), (440, y + h + 70 + wig)], fill=(255, 255, 255), w=0)
+    if p < 0.8: return
+    c.text(q, 540, y - 80 + wig, 34, fill=INK, sw=0)
+    for k, (txt, col) in enumerate(((a, (70, 200, 90)), (b, (230, 60, 60)))):
+        bx = 300 + k * 480; s = 1 + 0.06 * math.sin(t * 7 + k * 3)
+        c.rect(bx - 140 * s, y - 20 + wig, bx + 140 * s, y + 100 + wig, fill=col, w=6, r=20)
+        c.text(txt, bx, y + 42 + wig, 46, fill=(255, 255, 255), sw=6)
+    c.text("OR", 540, y + 42 + wig, 30, fill=INK, sw=0)
