@@ -6,7 +6,7 @@ Tick with [x] when published.
 
 - [x] Bolto Tries to Break the Laws of Physics (game format, before the story format)
 - [x] TRUE SURVIVAL: 3 People Who Survived the Impossible (2026-12-04, long02_survived, YouTube 21:00)
-- [ ] ACCIDENTAL INVENTIONS: 3 Inventions That Happened by Accident (microwave, penicillin, popsicle)
+- [x] ACCIDENTAL INVENTIONS: 3 Inventions That Happened by Accident (microwave, penicillin, popsicle) (2026-12-07, long03_accidents, YouTube 21:00)
 - [ ] WEIRD HISTORY: 3 Real Moments in History That Sound Fake
 - [ ] LEGENDS & MYSTERIES: 3 Mysteries Nobody Has Solved
 - [ ] TRUE SURVIVAL: Lost at Sea: 3 Incredible Survival Stories

@@ -12,3 +12,4 @@
 | 2026-12-06 | videos/bolto_09_goldfish.mp4 | Do Goldfish Really Have a 3-Second Memory? | TikTok, Instagram (19:00 +03:00); YouTube FAILED: Buffer "daily posting limit reached" (Buffer seems to count a rolling 24 h, not the Riyadh day) |
 | 2026-12-06 | videos/bolto_10_burgers.mp4 | What If You Ate Only Burgers for 30 Days? | TikTok, Instagram (23:00 +03:00), YouTube (23:05 +03:00) |
 | 2026-12-07 | videos/bolto_11_hachiko.mp4 | This Dog Waited Almost 10 Years at a Train Station | YouTube, TikTok, Instagram (15:00 +03:00) |
+| 2026-12-07 | videos/bolto_long_03_accidents.mp4 | 3 Inventions That Happened by Total Accident (long, 8:06) | YouTube (21:00 +03:00) |
