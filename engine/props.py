@@ -124,3 +124,42 @@ def dog(c, x, floor, t=0.0, s=1.0, pose="stand", walk=None, wag=True, flip=False
     R(-40, by, 60, by + 16, belly, w=0, r=8)                                # belly
     tail(-52, by + 30)
     head(52, by + 36)
+
+# ---------------- gaming ----------------
+PAD = (60, 62, 78); PAD_D = (40, 42, 54)
+PAD_BTN = ((90, 200, 110), (230, 70, 70), (80, 150, 240), (255, 200, 60))
+
+def gamepad(c, x, y, s=1.0, ang=0.0, lit=None, col=PAD):
+    """Generic game controller (no brand) centred on (x, y), 180*s wide. ang = rotation in degrees (for a spinning
+    throw); lit = index 0..3 of a face button to flash (or a set of indices)."""
+    a = math.radians(ang); ca, sa = math.cos(a), math.sin(a)
+    def R(px_, py): return (x + (px_ * ca - py * sa) * s, y + (px_ * sa + py * ca) * s)
+    for gx in (-58, 58):                                   # grips
+        gx_, gy_ = R(gx, 22); c.ell(gx_, gy_, 34 * s, 34 * s, fill=col, w=6)
+    c.poly([R(-78, -34), R(78, -34), R(78, 22), R(-78, 22)], fill=col, w=6)
+    for gx in (-58, 58):                                   # hide the seam between grip and body
+        gx_, gy_ = R(gx, 22); c.ell(gx_, gy_, 28 * s, 28 * s, fill=col, w=0)
+    c.poly([R(-74, -30), R(74, -30), R(74, 18), R(-74, 18)], fill=col, w=0)
+    dx, dy = R(-48, -6)                                    # d-pad
+    c.poly([R(-56, -10), R(-40, -10), R(-40, -2), R(-56, -2)], fill=PAD_D, w=0)
+    c.poly([R(-52, -14), R(-44, -14), R(-44, 2), R(-52, 2)], fill=PAD_D, w=0)
+    lit = {lit} if isinstance(lit, int) else (lit or set())
+    for i, (bx, by) in enumerate(((48, 4), (62, -10), (34, -10), (48, -24))):
+        q = R(bx, by); col_b = PAD_BTN[i]
+        if i in lit: col_b = (255, 255, 255)
+        c.ell(q[0], q[1], 8 * s, 8 * s, fill=col_b, w=3)
+    for sx in (-20, 20):                                   # two thumbsticks
+        q = R(sx, 8); c.ell(q[0], q[1], 11 * s, 11 * s, fill=PAD_D, w=3)
+
+def tv(c, x, floor, w=360, h=250, stand=150, cab=(120, 78, 48)):
+    """Flat TV on a low cabinet, centred on x, cabinet standing on `floor`. Returns the screen box (x0, y0, x1, y1)
+    so the scene can draw what's on it."""
+    c.rect(x - w / 2 - 20, floor - stand, x + w / 2 + 20, floor, fill=cab, w=6)
+    c.line([(x, floor - stand + 12), (x, floor - 12)], fill=_shade(cab, 0.7), w=6)
+    for kx in (x - 30, x + 30): c.rect(kx - 6, floor - stand / 2 - 6, kx + 6, floor - stand / 2 + 6, fill=YEL, w=3)
+    c.rect(x - 40, floor - stand - 24, x + 40, floor - stand, fill=(40, 40, 52), w=5)
+    y1 = floor - stand - 24; y0 = y1 - h
+    c.rect(x - w / 2, y0, x + w / 2, y1, fill=(34, 34, 46), w=7, r=6)
+    sx0, sy0, sx1, sy1 = x - w / 2 + 16, y0 + 16, x + w / 2 - 16, y1 - 16
+    c.rect(sx0, sy0, sx1, sy1, fill=(20, 24, 50), w=0)
+    return sx0, sy0, sx1, sy1
