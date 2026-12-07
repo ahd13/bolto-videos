@@ -61,3 +61,66 @@ def door(c, x, floor, w=170, h=400, open_=0.0, hinge="left", col=(176, 112, 70),
             c.line([(x - 0.15 * w, ey + 52), (x + 0.15 * w, ey + 48)], fill=INK, w=7)
         else:
             c.arc(x, ey + 40, 0.15 * w, 12, 20, 160, fill=INK, w=6)
+
+# ---------------- dog ----------------
+DOG_CREAM = (242, 222, 184); DOG_TAN = (214, 172, 120); DOG_WHITE = (255, 248, 236)
+BRONZE = (150, 112, 70); BRONZE_D = (112, 82, 52); BRONZE_L = (188, 146, 96)
+
+def dog(c, x, floor, t=0.0, s=1.0, pose="stand", walk=None, wag=True, flip=False, look_up=0, tongue=False,
+        col=DOG_CREAM, shade=DOG_TAN, belly=DOG_WHITE, eyes=True, droopy_ear=False, grey=0.0, inner=(240, 160, 160)):
+    """Side-view pixel dog (Akita-like: pointy ears, curled tail) with its paws exactly on `floor`, facing right
+    (flip=True faces left). pose: "stand" | "sit" | "jump" (front paws up). walk = distance/stride phase (legs move).
+    wag: tail wags. look_up: 0..1 raises the head. Statue: col=BRONZE, shade=BRONZE_D, belly=BRONZE_L, inner=BRONZE_D, wag=False."""
+    d = -1 if flip else 1; k = s
+    def R(x0, y0, x1, y1, fill, w=5, r=0):
+        a, b = x + d * x0 * k, x + d * x1 * k
+        c.rect(min(a, b), floor - y1 * k, max(a, b), floor - y0 * k, fill=fill, w=w, r=r * k)
+    def E(cx, cy, rx, ry, fill, w=5): c.ell(x + d * cx * k, floor - cy * k, rx * k, ry * k, fill=fill, w=w)
+    def T(pts, fill, w=5): c.poly([(x + d * px_ * k, floor - py * k) for px_, py in pts], fill=fill, w=w)
+    bob = 0
+    if walk is not None:
+        ph = math.sin((walk % 1.0) * 2 * math.pi); bob = 4 if abs(ph) > 0.5 else 0
+    wg = math.sin(t * 16) if wag else 0.0
+    def tail(bx, by):           # curled tail over the back
+        a = wg * 0.35
+        cx, cy = bx - 6 + 10 * a, by + 26
+        E(cx, cy, 26, 22, shade, w=5); E(cx + 2, cy + 2, 12, 10, col, w=0)
+    def head(hx, hy):           # hx, hy = back-bottom corner of the head
+        lu = look_up * 18
+        R(hx, hy + lu, hx + 62, hy + 52 + lu, col, r=12)                    # skull
+        R(hx + 52, hy + 6 + lu, hx + 92, hy + 30 + lu, belly, r=8)          # snout
+        R(hx + 84, hy + 22 + lu, hx + 96, hy + 34 + lu, (40, 32, 34), w=0)  # nose
+        T([(hx + 8, hy + 46 + lu), (hx + 22, hy + 78 + lu), (hx + 34, hy + 46 + lu)], col)          # back ear
+        if droopy_ear: T([(hx + 34, hy + 46 + lu), (hx + 60, hy + 54 + lu), (hx + 48, hy + 40 + lu)], shade)
+        else: T([(hx + 32, hy + 46 + lu), (hx + 46, hy + 80 + lu), (hx + 58, hy + 46 + lu)], col)
+        T([(hx + 14, hy + 50 + lu), (hx + 22, hy + 68 + lu), (hx + 29, hy + 50 + lu)], inner, w=0)
+        if eyes:
+            blink = (t % 3.1) < 0.12
+            if blink: R(hx + 40, hy + 34 + lu, hx + 50, hy + 37 + lu, (30, 30, 36), w=0)
+            else: R(hx + 41, hy + 31 + lu, hx + 49, hy + 41 + lu, (30, 30, 36), w=0)
+        if grey > 0: R(hx + 52, hy + 4 + lu, hx + 70, hy + 14 + lu, (200, 200, 205), w=0)
+        if tongue: R(hx + 66, hy - 6 + lu, hx + 78, hy + 8 + lu, (235, 100, 120), w=4, r=4)
+    if pose == "sit":
+        E(-10, 46, 42, 46, col)                                             # haunch
+        tail(-34, 56)
+        R(-20, 0, 18, 14, belly, w=4, r=5)                                  # hind paw
+        R(4, 20, 58, 140, col, r=16)                                        # chest
+        R(30, 30, 56, 120, belly, w=0, r=10)
+        for lx in (16, 38): R(lx, 0, lx + 16, 70, col, r=4)                 # front legs
+        for lx in (12, 34): R(lx, 0, lx + 24, 12, belly, r=4)               # paws
+        head(18, 128)
+        return
+    by = 60 + bob
+    lift = [0, 0, 0, 0]
+    if walk is not None:
+        ph = math.sin((walk % 1.0) * 2 * math.pi)
+        lift = [max(0, ph) * 18, max(0, -ph) * 18, max(0, -ph) * 18, max(0, ph) * 18]
+    if pose == "jump":
+        lift = [22, 22, 22, 22]
+    for i, lx in enumerate((-58, -36, 36, 56)):                             # legs: back pair, front pair
+        R(lx, lift[i], lx + 16, by + 10, col if i % 2 else shade, r=4)
+        R(lx - 2, lift[i], lx + 20, lift[i] + 10, belly, w=4)
+    R(-66, by, 74, by + 56, col, r=20)                                      # body
+    R(-40, by, 60, by + 16, belly, w=0, r=8)                                # belly
+    tail(-52, by + 30)
+    head(52, by + 36)

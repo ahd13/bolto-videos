@@ -75,3 +75,19 @@ def zip_(dur):
     return np.sign(np.sin(2 * np.pi * (60 + 40 * t / dur) * t)) * 0.06 * lp(np.abs(rng.standard_normal(n)), 4)
 def boom(): return (tone(90, 40, 0.6, 0.25) + lp(rng.standard_normal(int(0.6 * SR)), 50)[: int(0.6 * SR)] * env(int(0.6 * SR), 0.01, 0.2) * 2) * 0.6
 
+def bark():
+    n = int(0.16 * SR); t = np.arange(n) / SR
+    f = np.linspace(620, 330, n)
+    y = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * 0.5 + lp(rng.standard_normal(n), 3) * 0.4
+    return lp(y, 3) * env(n, 0.004, 0.06) * 0.6
+def brakes(dur=1.2):
+    n = int(dur * SR); t = np.arange(n) / SR
+    y = np.sin(2 * np.pi * (2400 + 300 * np.sin(t * 9)) * t) * 0.15 + lp(rng.standard_normal(n), 4) * 0.1
+    return y * np.minimum(1, t / 0.1) * np.minimum(1, (dur - t) / 0.3)
+def train(dur):
+    n = int(dur * SR); t = np.arange(n) / SR
+    clack = np.zeros(n)
+    for k in np.arange(0, dur, 0.28):
+        p = int(k * SR); m = min(n - p, int(0.05 * SR)); clack[p:p + m] += tone(220, 120, 0.05, 0.02)[:m]
+    return lp(rng.standard_normal(n), 40) * 1.5 + clack * 0.8
+def station_chime(): return np.concatenate([ding(988), ding(784)[: int(0.5 * SR)]]) * 0.8
