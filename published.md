@@ -13,3 +13,4 @@
 | 2026-12-06 | videos/bolto_10_burgers.mp4 | What If You Ate Only Burgers for 30 Days? | TikTok, Instagram (23:00 +03:00), YouTube (23:05 +03:00) |
 | 2026-12-07 | videos/bolto_11_hachiko.mp4 | This Dog Waited Almost 10 Years at a Train Station | YouTube, TikTok, Instagram (15:00 +03:00) |
 | 2026-12-07 | videos/bolto_long_03_accidents.mp4 | 3 Inventions That Happened by Total Accident (long, 8:06) | YouTube (21:00 +03:00) |
+| 2026-12-07 | videos/bolto_12_gamer_types.mp4 | Every Type of Gamer: Which One Are You? (EVERY TYPE OF: Every type of gamer) | TikTok, Instagram (19:00 +03:00), YouTube (23:15 +03:00, shifted by the rolling-24 h rule: 3rd most recent YouTube post was 2026-12-06 23:05) |

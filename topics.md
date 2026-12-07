@@ -13,7 +13,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] MYTH OR TRUE: Do goldfish really have a 3-second memory?
 - [x] WHAT IF: What if you ate only burgers for 30 days?
 - [x] TRUE STORY: The dog who waited at the station for almost 10 years (Hachiko)
-- [ ] EVERY TYPE OF: Every type of gamer
+- [x] EVERY TYPE OF: Every type of gamer
 - [ ] BRAIN: Why do onions make you cry?
 - [ ] BOLTO TRIES: Bolto tries to survive on the Titanic
 - [ ] TRUE STORY: The day a wave of molasses flooded Boston (1919)
