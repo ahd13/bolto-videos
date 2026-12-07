@@ -163,3 +163,49 @@ def tv(c, x, floor, w=360, h=250, stand=150, cab=(120, 78, 48)):
     sx0, sy0, sx1, sy1 = x - w / 2 + 16, y0 + 16, x + w / 2 - 16, y1 - 16
     c.rect(sx0, sy0, sx1, sy1, fill=(20, 24, 50), w=0)
     return sx0, sy0, sx1, sy1
+
+# ---------------- kitchen ----------------
+ONION = (214, 150, 80); ONION_D = (170, 108, 56); ONION_L = (240, 190, 120); ONION_IN = (248, 240, 214)
+
+def onion(c, x, base, s=1.0, face=None, t=0.0, half=False, ang=0.0):
+    """Brown (yellow) onion sitting on `base` (its bottom touches the line), 120*s wide. half=True draws a halved onion
+    showing its white rings. face: None | "angry" | "happy" | "cry" (cartoon face on the skin side). ang tilts it a bit
+    (degrees, small values only; the bulb stays an upright ellipse)."""
+    k = s; rx, ry = 60 * k, 54 * k; cy = base - ry
+    if half:
+        c.ell(x, cy, rx, ry, fill=ONION, w=6)
+        for i, f in enumerate((0.84, 0.64, 0.44, 0.24)):
+            c.ell(x, cy + 4 * k, rx * f, ry * f, fill=ONION_IN if i % 2 == 0 else (236, 224, 190), w=4)
+        c.rect(x - rx - 2, base - 6 * k, x + rx + 2, base, fill=ONION_D, w=0)
+        return
+    sway = math.sin(math.radians(ang)) * 30 * k
+    c.poly([(x - 10 * k + sway * 0.5, cy - ry + 10 * k), (x + 10 * k + sway * 0.5, cy - ry + 10 * k), (x + 6 * k + sway, cy - ry - 34 * k), (x - 6 * k + sway, cy - ry - 34 * k)], fill=ONION_D, w=5)
+    c.ell(x, cy, rx, ry, fill=ONION, w=6)
+    c.arc(x, cy, rx * 0.55, ry * 0.95, 250, 290, fill=ONION_D, w=5)
+    c.arc(x, cy, rx * 0.55, ry * 0.95, 70, 110, fill=ONION_D, w=5)
+    c.ell(x - 26 * k, cy - 22 * k, 10 * k, 14 * k, fill=ONION_L, w=0)
+    for dx in (-8, 0, 8): c.line([(x + dx * k, base - 2), (x + dx * 1.6 * k, base + 6 * k)], fill=(230, 220, 190), w=4)
+    if face:
+        ey = cy - 6 * k
+        for sx in (-18, 18):
+            c.rect(x + (sx - 6) * k, ey - 8 * k, x + (sx + 6) * k, ey + 8 * k, fill=INK, w=0)
+        if face == "angry":
+            c.line([(x - 30 * k, ey - 24 * k), (x - 8 * k, ey - 14 * k)], fill=INK, w=7 * k)
+            c.line([(x + 30 * k, ey - 24 * k), (x + 8 * k, ey - 14 * k)], fill=INK, w=7 * k)
+            c.rect(x - 14 * k, ey + 22 * k, x + 14 * k, ey + 28 * k, fill=INK, w=0)
+        elif face == "cry":
+            c.arc(x, ey + 34 * k, 12 * k, 8 * k, 200, 340, fill=INK, w=5)
+            for sx in (-18, 18):
+                c.ell(x + sx * k, ey + 18 * k + (t * 80) % (24 * k), 5 * k, 7 * k, fill=(120, 200, 255), w=3)
+        else:
+            c.arc(x, ey + 16 * k, 14 * k, 9 * k, 20, 160, fill=INK, w=5)
+
+def knife(c, x, y, s=1.0, down=True):
+    """Kitchen knife held at the handle centre (x, y); the blade points down (down=True) or to the right."""
+    k = s
+    if down:
+        c.rect(x - 9 * k, y - 34 * k, x + 9 * k, y + 8 * k, fill=(120, 78, 48), w=5, r=4)
+        c.poly([(x - 12 * k, y + 8 * k), (x + 12 * k, y + 8 * k), (x + 12 * k, y + 70 * k), (x - 12 * k, y + 50 * k)], fill=(214, 222, 232), w=5)
+    else:
+        c.rect(x - 34 * k, y - 9 * k, x + 8 * k, y + 9 * k, fill=(120, 78, 48), w=5, r=4)
+        c.poly([(x + 8 * k, y - 12 * k), (x + 90 * k, y - 4 * k), (x + 70 * k, y + 12 * k), (x + 8 * k, y + 12 * k)], fill=(214, 222, 232), w=5)
