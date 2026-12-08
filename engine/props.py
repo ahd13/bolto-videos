@@ -209,3 +209,67 @@ def knife(c, x, y, s=1.0, down=True):
     else:
         c.rect(x - 34 * k, y - 9 * k, x + 8 * k, y + 9 * k, fill=(120, 78, 48), w=5, r=4)
         c.poly([(x + 8 * k, y - 12 * k), (x + 90 * k, y - 4 * k), (x + 70 * k, y + 12 * k), (x + 8 * k, y + 12 * k)], fill=(214, 222, 232), w=5)
+
+# ---------------- sea ----------------
+ICE = (236, 246, 255); ICE_D = (170, 206, 236); ICE_L = (255, 255, 255)
+
+def iceberg(c, x, water, s=1.0, face=None, t=0.0):
+    """Stepped pixel iceberg standing on the `water` line (its bottom tier sits on it), about 340*s wide, 300*s tall.
+    face: None | "angry" | "smug" (cartoon eyes and mouth on the big tier)."""
+    k = s
+    tiers = [(-170, 170, 0, 70), (-130, 120, 70, 150), (-90, 70, 150, 230), (-40, 30, 230, 300)]
+    for x0, x1, y0, y1 in tiers:
+        c.rect(x + x0 * k, water - y1 * k, x + x1 * k, water - y0 * k + (6 if y0 == 0 else 0), fill=ICE, w=6)
+    for x0, x1, y0, y1 in tiers:                       # shade on the right side, highlight on the left
+        c.rect(x + (x1 - 40) * k, water - y1 * k + 4 * k, x + (x1 - 5) * k, water - (y0 + 3) * k, fill=ICE_D, w=0)
+        c.rect(x + (x0 + 7) * k, water - (y1 - 7) * k, x + (x0 + 24) * k, water - (y1 - 22) * k, fill=ICE_L, w=0)
+    if face:
+        ey = water - 110 * k
+        for sx in (-50, 10):
+            c.rect(x + (sx - 10) * k, ey - 12 * k, x + (sx + 10) * k, ey + 12 * k, fill=INK, w=0)
+        if face == "angry":
+            c.line([(x - 76 * k, ey - 34 * k), (x - 36 * k, ey - 20 * k)], fill=INK, w=7 * k)
+            c.line([(x + 36 * k, ey - 34 * k), (x - 4 * k, ey - 20 * k)], fill=INK, w=7 * k)
+            c.rect(x - 44 * k, ey + 34 * k, x + 4 * k, ey + 42 * k, fill=INK, w=0)
+        else:
+            c.arc(x - 20 * k, ey + 26 * k, 26 * k, 12 * k, 20, 160, fill=INK, w=6)
+
+BOAT = (244, 242, 236); BOAT_D = (200, 196, 188); GUN = (150, 100, 62)
+
+def lifeboat(c, x, top, s=1.0, part="both", num=None):
+    """Side-view wooden lifeboat; `top` is the gunwale (rim) line, 400*s long. Draw part="back" first, then whoever
+    sits inside (their feet about top + 60*s, hidden), then part="front" (the hull, which hides their legs)."""
+    k = s; hw = 200 * k
+    if part in ("back", "both"):
+        c.rect(x - hw + 30 * k, top - 12 * k, x + hw - 30 * k, top, fill=GUN, w=5)       # far rim
+    if part in ("front", "both"):
+        c.poly([(x - hw - 14 * k, top - 14 * k), (x + hw + 14 * k, top - 14 * k), (x + hw - 50 * k, top + 96 * k), (x - hw + 50 * k, top + 96 * k)],
+               fill=BOAT, w=6)
+        c.rect(x - hw - 14 * k, top - 14 * k, x + hw + 14 * k, top + 4 * k, fill=GUN, w=5)    # near rim
+        for yy in (34, 62):
+            c.line([(x - hw + 10 * k + yy * 0.4 * k, top + yy * k), (x + hw - 10 * k - yy * 0.4 * k, top + yy * k)], fill=BOAT_D, w=4)
+        if num: c.text(str(num), x + hw - 60 * k, top + 34 * k, 30 * k, fill=INK, sw=0)
+
+def liner(c, x, water, s=1.0, funnels=4, funnel_col=(226, 160, 70), lights=True):
+    """Side-view ocean liner floating with its waterline on `water`, bow to the right, about 980*s long.
+    The red bottom goes 30*s under the waterline: draw the sea after it."""
+    k = s; L = 460 * k
+    c.poly([(x - L, water - 100 * k), (x + L + 40 * k, water - 112 * k), (x + L - 10 * k, water + 30 * k), (x - L + 30 * k, water + 30 * k)],
+           fill=(26, 26, 32), w=6)
+    c.rect(x - L + 30 * k, water - 4 * k, x + L - 10 * k, water + 30 * k, fill=(170, 50, 46), w=4)
+    c.rect(x - L + 80 * k, water - 150 * k, x + L - 120 * k, water - 100 * k, fill=(240, 238, 230), w=5)
+    c.rect(x - L + 170 * k, water - 186 * k, x + L - 230 * k, water - 150 * k, fill=(240, 238, 230), w=5)
+    if lights:
+        for i in range(int(2 * L / (40 * k)) - 1):
+            px_ = x - L + 30 * k + i * 40 * k
+            if px_ < x + L - 30 * k: c.rect(px_, water - 66 * k, px_ + 12 * k, water - 54 * k, fill=(255, 220, 120), w=0)
+        for i in range(int((2 * L - 200 * k) / (50 * k))):
+            px_ = x - L + 100 * k + i * 50 * k
+            if px_ < x + L - 140 * k: c.rect(px_, water - 132 * k, px_ + 20 * k, water - 118 * k, fill=(255, 220, 120), w=0)
+    xs = [x] if funnels == 1 else [x - L + 220 * k + i * (2 * L - 480 * k) / (funnels - 1) for i in range(funnels)]
+    for fx in xs:
+        c.rect(fx - 24 * k, water - 330 * k, fx + 24 * k, water - 186 * k, fill=funnel_col, w=5)
+        c.rect(fx - 24 * k, water - 330 * k, fx + 24 * k, water - 300 * k, fill=(26, 26, 32), w=5)
+    for mx in (x - L + 60 * k, x + L - 70 * k):
+        c.line([(mx, water - 112 * k), (mx, water - 400 * k)], fill=(60, 50, 44), w=5)
+    c.line([(x - L + 60 * k, water - 400 * k), (x + L - 70 * k, water - 400 * k)], fill=(60, 50, 44), w=2)
