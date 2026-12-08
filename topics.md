@@ -15,7 +15,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] TRUE STORY: The dog who waited at the station for almost 10 years (Hachiko)
 - [x] EVERY TYPE OF: Every type of gamer
 - [x] BRAIN: Why do onions make you cry?
-- [ ] BOLTO TRIES: Bolto tries to survive on the Titanic
+- [x] BOLTO TRIES: Bolto tries to survive on the Titanic
 - [ ] TRUE STORY: The day a wave of molasses flooded Boston (1919)
 - [ ] WHAT IF: What if the internet disappeared for a whole day?
 - [ ] BRAIN: Why do you think of the perfect comeback too late?

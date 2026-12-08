@@ -15,3 +15,4 @@
 | 2026-12-07 | videos/bolto_long_03_accidents.mp4 | 3 Inventions That Happened by Total Accident (long, 8:06) | YouTube (21:00 +03:00) |
 | 2026-12-07 | videos/bolto_12_gamer_types.mp4 | Every Type of Gamer: Which One Are You? (EVERY TYPE OF: Every type of gamer) | TikTok, Instagram (19:00 +03:00), YouTube (23:15 +03:00, shifted by the rolling-24 h rule: 3rd most recent YouTube post was 2026-12-06 23:05) |
 | 2026-12-07 | videos/bolto_13_onions.mp4 | Why Do Onions Make You Cry? (BRAIN: Why do onions make you cry?) | TikTok, Instagram (23:00 +03:00); YouTube skipped: long video at 21:00 + gamer short at 23:15 already use today's YouTube slots |
+| 2026-12-08 | videos/bolto_14_titanic.mp4 | Could You Survive the Titanic? (BOLTO TRIES: Bolto tries to survive on the Titanic) | TikTok, Instagram (15:00 +03:00), YouTube (15:11 +03:00, shifted by the rolling-24 h rule: 3rd most recent YouTube post was 2026-12-07 15:00:54) |
