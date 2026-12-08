@@ -362,7 +362,7 @@ def apps_down(c, t, x, y, k):
 
 def s5(t, dur):  # 2021: three app tiles go down; "6 HOURS"; guess 3-2-1; 70 MILLION, a stampede of tiny people
     c = sky(t, kind="dusk_city"); street(c, night=True)
-    t_cd = 0.5 * dur; step = 0.09 * dur; t_rev = t_cd + 3 * step
+    t_cd = 0.6 * dur; step = 0.08 * dur; t_rev = t_cd + 3 * step
     if t < t_cd:
         title(c, t - 0.05, "2021", y=200, col=WHITE, fg=INK)
         for k in range(3):
@@ -507,7 +507,7 @@ def sfx(put, S, durs, L):
     # s5: tiles pop + sad buzz, countdown beeps, reveal fanfare, stampede footsteps
     for k in range(3): put(L.pop(), S[4] + 0.4 + k * 0.25, 0.7); put(L.sq(180, 0.15, 0.2), S[4] + 0.5 + k * 0.25, 0.5)
     put(L.thump(), S[4] + 1.4, 0.6)
-    t_cd = 0.5 * d[4]; step = 0.09 * d[4]; t_rev = t_cd + 3 * step
+    t_cd = 0.6 * d[4]; step = 0.08 * d[4]; t_rev = t_cd + 3 * step
     for k in range(3): put(L.sq(880, 0.12, 0.25), S[4] + t_cd + k * step, 0.8)
     put(L.seq([523, 659, 784, 1047, 784, 1047], 0.09, 0.2), S[4] + t_rev, 0.8); put(L.boom(), S[4] + t_rev, 0.5)
     for j in range(8): put(L.pop(), S[4] + t_rev + 0.1 + j * 0.13, 0.5)
