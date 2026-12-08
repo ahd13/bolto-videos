@@ -17,7 +17,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] BRAIN: Why do onions make you cry?
 - [x] BOLTO TRIES: Bolto tries to survive on the Titanic
 - [x] TRUE STORY: The day a wave of molasses flooded Boston (1919)
-- [ ] WHAT IF: What if the internet disappeared for a whole day?
+- [x] WHAT IF: What if the internet disappeared for a whole day?
 - [ ] BRAIN: Why do you think of the perfect comeback too late?
 - [ ] MYTH OR TRUE: Can you see the Great Wall of China from space?
 - [ ] TRUE STORY: Australia's army vs the emus, and the emus won (1932)
