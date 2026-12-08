@@ -273,3 +273,84 @@ def liner(c, x, water, s=1.0, funnels=4, funnel_col=(226, 160, 70), lights=True)
     for mx in (x - L + 60 * k, x + L - 70 * k):
         c.line([(mx, water - 112 * k), (mx, water - 400 * k)], fill=(60, 50, 44), w=5)
     c.line([(x - L + 60 * k, water - 400 * k), (x + L - 70 * k, water - 400 * k)], fill=(60, 50, 44), w=2)
+
+# ---------------- storage tank (riveted steel, e.g. the 1919 Boston molasses tank) ----------------
+STEEL = (150, 152, 162)
+
+def tank(c, x, floor, w=440, h=620, col=STEEL, paint=0.0, paint_col=(116, 70, 42), face=None, t=0.0, cracks=0.0,
+         rivets=True):
+    """Upright cylindrical tank centred on x, standing on `floor` (concrete footing included).
+    paint 0..1: how far up it has been painted paint_col. face: None | "smug" | "angry" | "scared".
+    cracks 0..1: zigzag cracks growing from the bottom seam."""
+    h = max(h, 120)
+    x0, x1, y0 = x - w / 2, x + w / 2, floor - h
+    c.rect(x0 - 20, floor - 24, x1 + 20, floor, fill=(176, 170, 160), w=5)           # footing
+    body_bot = floor - 24
+    c.rect(x0, y0, x1, body_bot, fill=col, w=6)
+    if paint > 0:
+        c.rect(x0, body_bot - (body_bot - y0) * min(1, paint), x1, body_bot, fill=paint_col, w=6)
+    hi = _shade(col, 1.12) ; lo = _shade(col, 0.8)
+    c.rect(x0 + w * 0.12, y0 + 10, x0 + w * 0.2, body_bot - 6, fill=hi, w=0)            # lit stripe
+    c.rect(x1 - w * 0.16, y0 + 6, x1 - 6, body_bot - 6, fill=lo, w=0)                   # shadow side
+    if paint > 0:
+        pt = body_bot - (body_bot - y0) * min(1, paint)
+        if pt + 4 < body_bot - 8: c.rect(x0 + w * 0.12, pt + 4, x0 + w * 0.2, body_bot - 6, fill=_shade(paint_col, 1.15), w=0)
+        if pt + 4 < body_bot - 8: c.rect(x1 - w * 0.16, pt + 4, x1 - 6, body_bot - 6, fill=_shade(paint_col, 0.8), w=0)
+    rows = 6
+    for r in range(1, rows):
+        yy = y0 + (body_bot - y0) * r / rows
+        c.line([(x0, yy), (x1, yy)], fill=INK, w=5)
+        if rivets:
+            for k in range(int(w / 40)):
+                c.rect(x0 + 18 + k * 40, yy - 12, x0 + 24 + k * 40, yy - 6, fill=INK, w=0)
+    # roof: low cone + vent
+    c.poly([(x0 - 10, y0 + 4), (x - 30, y0 - 70), (x + 30, y0 - 70), (x1 + 10, y0 + 4)], fill=_shade(col, 0.9), w=6)
+    c.rect(x - 24, y0 - 96, x + 24, y0 - 68, fill=_shade(col, 0.75), w=5)
+    if cracks > 0:
+        for sx, seed in ((-0.25, 1), (0.1, 2), (0.3, 3)):
+            pts = []; yy = body_bot; xx = x + sx * w; L = (body_bot - y0) * 0.75 * min(1, cracks)
+            n = 7
+            for i in range(n + 1):
+                pts.append((xx + (14 if (i + seed) % 2 else -14), body_bot - L * i / n))
+            c.line(pts, fill=INK, w=7)
+    if face:
+        ey = y0 + h * 0.3; look = 8 * math.sin(t * 2)
+        for sx in (-0.18, 0.18):
+            ex_ = x + sx * w
+            r_ = 30 if face == "scared" else 24
+            c.rect(ex_ - r_ + look, ey - r_, ex_ + r_ + look, ey + r_, fill=(255, 255, 255), w=5)
+            c.rect(ex_ - 8 + look, ey - 6, ex_ + 10 + look, ey + 14, fill=INK, w=0)
+        if face == "angry" or face == "smug":
+            tilt = 1 if face == "angry" else -0.4
+            c.line([(x - 0.3 * w, ey - 44 - 10 * tilt), (x - 0.07 * w, ey - 34 + 10 * tilt)], fill=INK, w=10)
+            c.line([(x + 0.3 * w, ey - 44 - 10 * tilt), (x + 0.07 * w, ey - 34 + 10 * tilt)], fill=INK, w=10)
+        if face == "smug": c.arc(x + 20, ey + 70, 50, 18, 20, 160, fill=INK, w=8)
+        elif face == "angry": c.rect(x - 50, ey + 64, x + 50, ey + 74, fill=INK, w=0)
+        else: c.ell(x, ey + 76, 22, 26, fill=(90, 30, 40), w=6)
+
+# ---------------- elevated railway (1900s steel trestle + streetcar-style train) ----------------
+GIRDER = (70, 84, 96)
+
+def el_track(c, y, floor, x0=-20, x1=1100, step=300, off=60):
+    """Steel elevated track: deck girder at y (top), posts down to the floor every `step` px."""
+    for k in range(int((x1 - x0) / step) + 1):
+        px_ = x0 + off + k * step
+        c.rect(px_ - 16, y + 40, px_ + 16, floor, fill=GIRDER, w=5)
+        c.rect(px_ - 30, floor - 14, px_ + 30, floor, fill=_shade(GIRDER, 0.8), w=4)
+    c.rect(x0, y, x1, y + 44, fill=GIRDER, w=6)
+    for k in range(int((x1 - x0) / 60)):
+        c.line([(x0 + 20 + k * 60, y + 6), (x0 + 50 + k * 60, y + 38)], fill=_shade(GIRDER, 0.7), w=5)
+    c.rect(x0, y - 8, x1, y, fill=(60, 60, 64), w=0)
+
+def el_train(c, x, bottom, s=1.0, col=(76, 140, 90), flip=False):
+    """One elevated-railway car, wheels resting on `bottom` (the rail top), centred on x."""
+    w, h = 380 * s, 150 * s
+    x0, x1 = x - w / 2, x + w / 2; y0 = bottom - 22 * s - h
+    for wx in (x0 + 60 * s, x1 - 60 * s):
+        c.ell(wx, bottom - 12 * s, 16 * s, 12 * s, fill=(40, 40, 46), w=4)
+    c.rect(x0, y0, x1, bottom - 22 * s, fill=col, w=6, r=8)
+    c.rect(x0 - 8 * s, y0 - 18 * s, x1 + 8 * s, y0 + 6, fill=_shade(col, 0.7), w=6, r=8)        # roof
+    for k in range(5):
+        wx = x0 + 30 * s + k * 66 * s
+        c.rect(wx, y0 + 26 * s, wx + 44 * s, y0 + 76 * s, fill=(250, 226, 150), w=4)
+    c.rect(x0 + 6, y0 + 100 * s, x1 - 6, y0 + 110 * s, fill=YEL, w=0)
