@@ -354,3 +354,45 @@ def el_train(c, x, bottom, s=1.0, col=(76, 140, 90), flip=False):
         wx = x0 + 30 * s + k * 66 * s
         c.rect(wx, y0 + 26 * s, wx + 44 * s, y0 + 76 * s, fill=(250, 226, 150), w=4)
     c.rect(x0 + 6, y0 + 100 * s, x1 - 6, y0 + 110 * s, fill=YEL, w=0)
+
+# ---------------- idea light bulb ----------------
+def lightbulb(c, x, y, s=1.0, lit=True, t=0.0):
+    """Cartoon idea bulb centred on the glass at (x, y): round glass, grey screw base below, rays when lit."""
+    k = s
+    if lit:
+        for a in range(8):
+            ang = a * math.pi / 4 + 0.15 * math.sin(t * 6)
+            r0, r1 = 70 * k, (96 + 8 * math.sin(t * 10 + a)) * k
+            c.line([(x + r0 * math.cos(ang), y + r0 * math.sin(ang)), (x + r1 * math.cos(ang), y + r1 * math.sin(ang))], fill=YEL, w=9 * k)
+    glass = (255, 236, 120) if lit else (210, 214, 222)
+    c.ell(x, y, 52 * k, 52 * k, fill=glass, w=6)
+    c.rect(x - 22 * k, y + 40 * k, x + 22 * k, y + 56 * k, fill=glass, w=0)
+    c.rect(x - 24 * k, y + 52 * k, x + 24 * k, y + 84 * k, fill=(150, 154, 166), w=5)
+    c.line([(x - 24 * k, y + 66 * k), (x + 24 * k, y + 66 * k)], fill=INK, w=4)
+    c.rect(x - 12 * k, y + 84 * k, x + 12 * k, y + 94 * k, fill=INK, w=0)
+    c.rect(x - 26 * k, y - 30 * k, x - 14 * k, y - 10 * k, fill=(255, 255, 255), w=0)        # shine
+    if lit: c.line([(x - 14 * k, y + 18 * k), (x, y), (x + 14 * k, y + 18 * k)], fill=(240, 150, 40), w=5)
+
+# ---------------- staircase ----------------
+def staircase(c, x0, floor, n=7, step_w=70, step_h=60, landing=170, col=(150, 96, 62), rail=True):
+    """Straight staircase rising to the right from x0 on `floor`: n steps then a landing. Solid underneath (no gaps).
+    Use stair_y(x, ...) with the same arguments to put feet on the steps."""
+    top = floor - n * step_h
+    dark = _shade(col, 0.75); light = _shade(col, 1.2)
+    c.rect(x0 + n * step_w, top, x0 + n * step_w + landing, floor, fill=dark, w=6)              # landing block
+    c.rect(x0 + n * step_w, top, x0 + n * step_w + landing, top + 16, fill=light, w=5)
+    for k in range(n):
+        sx = x0 + k * step_w; sy = floor - (k + 1) * step_h
+        c.rect(sx, sy, sx + step_w, floor, fill=dark, w=6)
+        c.rect(sx, sy, sx + step_w, sy + 16, fill=light, w=5)                                     # tread
+    if rail:
+        for k in range(0, n, 2):                                                                  # balusters
+            bx = x0 + k * step_w + step_w / 2; by = floor - (k + 1) * step_h
+            c.rect(bx - 6, by - 130, bx + 6, by, fill=(232, 210, 160), w=4)
+        c.line([(x0 + step_w / 2, floor - step_h - 130), (x0 + n * step_w, top - 130)], fill=(120, 74, 46), w=16)
+
+def stair_y(x, x0, floor, n=7, step_w=70, step_h=60):
+    """Height of the walking surface at x for staircase(x0, floor, n, step_w, step_h)."""
+    if x < x0: return floor
+    k = int((x - x0) // step_w)
+    return floor - min(k + 1, n) * step_h
