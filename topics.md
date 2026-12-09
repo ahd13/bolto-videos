@@ -18,7 +18,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] BOLTO TRIES: Bolto tries to survive on the Titanic
 - [x] TRUE STORY: The day a wave of molasses flooded Boston (1919)
 - [x] WHAT IF: What if the internet disappeared for a whole day?
-- [ ] BRAIN: Why do you think of the perfect comeback too late?
+- [x] BRAIN: Why do you think of the perfect comeback too late?
 - [ ] MYTH OR TRUE: Can you see the Great Wall of China from space?
 - [ ] TRUE STORY: Australia's army vs the emus, and the emus won (1932)
 - [ ] EVERY TYPE OF: Every type of person at the gym
