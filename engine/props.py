@@ -396,3 +396,57 @@ def stair_y(x, x0, floor, n=7, step_w=70, step_h=60):
     if x < x0: return floor
     k = int((x - x0) // step_w)
     return floor - min(k + 1, n) * step_h
+
+# ---------------- space: rocket, Earth from orbit ----------------
+def rocket(c, x, base, s=1.0, col=(236, 236, 240), stripe=(230, 60, 60), flame=0.0, t=0.0, window=True, open_top=False):
+    """Upright cartoon rocket standing on its fins at (x, base). flame 0..1 draws an exhaust flame below base.
+    open_top=True leaves the nose off (a tube someone can climb into); draw the rider before calling it."""
+    k = s
+    if flame > 0:
+        fl = (120 + 30 * math.sin(t * 40)) * flame * k
+        c.poly([(x - 40 * k, base - 4 * k), (x + 40 * k, base - 4 * k), (x, base + fl)], fill=(255, 150, 50), w=5)
+        c.poly([(x - 20 * k, base - 4 * k), (x + 20 * k, base - 4 * k), (x, base + fl * 0.6)], fill=(255, 236, 120), w=0)
+    top = base - 330 * k
+    for d in (-1, 1):                                                           # fins rest on the base line
+        c.poly([(x + d * 70 * k, base - 130 * k), (x + d * 120 * k, base - 20 * k), (x + d * 120 * k, base),
+                (x + d * 70 * k, base)], fill=stripe, w=5)
+    c.rect(x - 22 * k, base - 20 * k, x + 22 * k, base, fill=(120, 124, 136), w=5)          # nozzle
+    c.rect(x - 70 * k, top, x + 70 * k, base - 16 * k, fill=col, w=6, r=8 * k)              # body
+    c.rect(x + 34 * k, top + 10 * k, x + 54 * k, base - 30 * k, fill=_shade(col, 0.85), w=0)  # shaded side
+    c.rect(x - 70 * k, base - 110 * k, x + 70 * k, base - 80 * k, fill=stripe, w=5)
+    if not open_top:
+        c.poly([(x - 70 * k, top + 4 * k), (x, top - 120 * k), (x + 70 * k, top + 4 * k)], fill=stripe, w=6)
+    if window:
+        c.ell(x, top + 90 * k, 34 * k, 34 * k, fill=(120, 190, 240), w=6)
+        c.rect(x - 16 * k, top + 72 * k, x - 6 * k, top + 84 * k, fill=(255, 255, 255), w=0)
+
+def earth(c, cx, cy, r, t=0.0, night=0.0, lights=0.0):
+    """Big Earth disc (draw it partly off-screen for an 'orbit' horizon). night 0..1 darkens it, lights 0..1 pops
+    city-light dots in. Land blobs stay inside the disc."""
+    c.ell(cx, cy, r + 40, r + 40, fill=(120, 190, 255) if night < 0.5 else (40, 60, 120), w=0)  # atmosphere glow
+    sea = tuple(int(a * (1 - night) + b * night) for a, b in zip((50, 110, 210), (14, 20, 50)))
+    land = tuple(int(a * (1 - night) + b * night) for a, b in zip((90, 170, 80), (24, 34, 36)))
+    sand = tuple(int(a * (1 - night) + b * night) for a, b in zip((210, 180, 110), (40, 38, 34)))
+    c.ell(cx, cy, r, r, fill=sea, w=8)
+    import random as _r
+    rnd = _r.Random(5)
+    for i in range(14):
+        a = rnd.uniform(-math.pi * 0.95, -math.pi * 0.05) + t * 0.02
+        d = rnd.uniform(0.35, 0.82) * r
+        bx, by = cx + d * math.cos(a), cy + d * math.sin(a)
+        rr = rnd.uniform(0.06, 0.13) * r
+        rr = min(rr, (r - d) * 0.8)
+        if rr > 8: c.ell(bx, by, rr * 1.4, rr, fill=sand if i % 4 == 0 else land, w=0)
+    if lights > 0:
+        rnd = _r.Random(9)
+        for i in range(60):
+            a = rnd.uniform(-math.pi * 0.95, -math.pi * 0.05); d = rnd.uniform(0.3, 0.95) * r
+            if rnd.random() > lights: continue
+            bx, by = cx + d * math.cos(a), cy + d * math.sin(a)
+            tw = 0.7 + 0.3 * math.sin(t * 5 + i)
+            c.rect(bx - 6, by - 6, bx + 6, by + 6, fill=(255, int(214 * tw), int(100 * tw)), w=0)
+    if night < 0.5:
+        for i in range(5):                                                       # drifting clouds
+            a = -math.pi * (0.15 + 0.17 * i) + t * 0.03
+            d = (0.55 + 0.08 * (i % 3)) * r
+            c.ell(cx + d * math.cos(a), cy + d * math.sin(a), 0.1 * r, 0.03 * r, fill=(250, 250, 255), w=0)
