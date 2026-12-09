@@ -450,3 +450,102 @@ def earth(c, cx, cy, r, t=0.0, night=0.0, lights=0.0):
             a = -math.pi * (0.15 + 0.17 * i) + t * 0.03
             d = (0.55 + 0.08 * (i % 3)) * r
             c.ell(cx + d * math.cos(a), cy + d * math.sin(a), 0.1 * r, 0.03 * r, fill=(250, 250, 255), w=0)
+
+# ---------------- emu (ep19) ----------------
+EMU = (96, 76, 60); EMU_D = (70, 54, 44); EMU_L = (140, 112, 86)
+EMU_NECK = (104, 118, 144); EMU_HEAD = (84, 94, 114); EMU_LEG = (128, 118, 110); EMU_BEAK = (66, 58, 52)
+
+def emu(c, x, floor, t=0.0, s=1.0, walk=None, run=False, flip=False, peck=0.0, flap=0.0, mood="normal", jump=0.0):
+    """Side-view pixel emu (~320*s tall), toes exactly on `floor`, facing right (flip=True faces left).
+    walk = distance/stride phase (legs step, body bobs); run=True -> long strides and the neck stretches forward.
+    peck 0..1 lowers the head to the ground; flap 0..1 flaps the tiny wing; mood "normal" | "angry" | "smug" | "shock".
+    jump 0..1 tucks the legs (pass a raised floor for a hop). Returns the head centre (x, y)."""
+    d = -1 if flip else 1; k = s
+    X = lambda a: x + d * a * k
+    Y = lambda b: floor - b * k
+    bob = 0.0; feet = [(-14, 0.0), (14, 0.0)]
+    if walk is not None:
+        stride, lift = (64, 46) if run else (34, 26)
+        feet = []
+        for i in range(2):
+            ph = (walk % 1.0) * 2 * math.pi + i * math.pi
+            feet.append((stride * math.sin(ph), max(0.0, math.cos(ph)) * lift))
+        bob = (10 if run else 5) * abs(math.sin((walk % 1.0) * 2 * math.pi))
+    if jump: feet = [(-30, 40 * jump), (-4, 46 * jump)]
+    hip = (0, 150 + bob)
+    for i, (fx, fl) in enumerate(feet):                                   # far leg first (darker)
+        col = EMU_LEG if i == 1 else (104, 96, 90)
+        knee = ((hip[0] + fx) / 2 - 22, (hip[1] + fl) / 2 + 6)
+        pts = [(X(hip[0]), Y(hip[1])), (X(knee[0]), Y(knee[1])), (X(fx), Y(fl + 4))]
+        c.line(pts, fill=INK, w=24 * k); c.line(pts, fill=col, w=13 * k)
+        for ang in (-18, 0, 18):                                          # three toes
+            a = math.radians(ang)
+            tip = (fx + 30 * math.cos(a), fl + 2 + 30 * math.sin(a) * 0.5 if ang > 0 else fl + 2)
+            c.line([(X(fx), Y(fl + 2)), (X(tip[0]), Y(max(fl, tip[1])))], fill=INK, w=12 * k)
+            c.line([(X(fx), Y(fl + 2)), (X(tip[0]), Y(max(fl, tip[1])))], fill=col, w=5 * k)
+    by = 196 + bob
+    c.poly([(X(-78), Y(by + 10)), (X(-126), Y(by - 40)), (X(-70), Y(by - 34))], fill=EMU_D, w=5)    # droopy tail
+    c.ell(X(-4), Y(by), 92 * k, 60 * k, fill=EMU, w=6)
+    for j in range(9):                                                    # shaggy fringe under the body
+        fx0 = -78 + j * 18
+        c.poly([(X(fx0), Y(by - 40 + abs(j - 4) * 3)), (X(fx0 + 9), Y(by - 66 + abs(j - 4) * 4)),
+                (X(fx0 + 18), Y(by - 40 + abs(j - 4) * 3))], fill=EMU_D if j % 2 else EMU, w=0)
+    for j in range(5):                                                    # feather strokes
+        fx0 = -60 + j * 26; fy0 = by + 18 - (j % 2) * 18
+        c.line([(X(fx0), Y(fy0)), (X(fx0 + 16), Y(fy0 - 10))], fill=EMU_L, w=5 * k)
+    wy = by + 6 + 30 * flap * abs(math.sin(t * 30))                       # stubby wing
+    c.poly([(X(-10), Y(by + 4)), (X(34), Y(wy + 14)), (X(36), Y(wy - 6))], fill=EMU_D, w=5)
+    # neck + head
+    if run: hx, hy = 112, 262 + bob
+    else: hx, hy = 72, 318 + bob + 4 * math.sin(t * 2.2)
+    if peck: hx, hy = hx + (126 - hx) * peck, hy + (40 - hy) * peck
+    base = (50, by + 26)
+    mid = ((base[0] + hx) / 2 + (10 if not run else -6), (base[1] + hy) / 2)
+    pts = [(X(base[0]), Y(base[1])), (X(mid[0]), Y(mid[1])), (X(hx), Y(hy))]
+    c.line(pts, fill=INK, w=36 * k); c.line(pts, fill=EMU_NECK, w=24 * k)
+    c.ell(X(46), Y(by + 22), 30 * k, 32 * k, fill=EMU, w=0)                # feathery collar
+    c.ell(X(hx), Y(hy), 26 * k, 21 * k, fill=EMU_HEAD, w=5)
+    c.rect(min(X(hx - 18), X(hx + 8)), Y(hy + 26), max(X(hx - 18), X(hx + 8)), Y(hy + 14), fill=EMU_D, w=0)   # tuft
+    c.poly([(X(hx + 18), Y(hy + 4)), (X(hx + 54), Y(hy - 4)), (X(hx + 18), Y(hy - 10))], fill=EMU_BEAK, w=4)
+    ex, ey = X(hx + 6), Y(hy + 3)
+    blink = (t % 2.7) < 0.1 and mood != "shock"
+    if blink: c.rect(ex - 9 * k, ey - 2 * k, ex + 9 * k, ey + 2 * k, fill=INK, w=0)
+    else:
+        r = 12 if mood == "shock" else 9
+        c.ell(ex, ey, r * k, r * k, fill=(255, 255, 255), w=4)
+        c.rect(ex + d * 2 * k - 3 * k, ey - 4 * k, ex + d * 2 * k + 4 * k, ey + 4 * k, fill=INK, w=0)
+        if mood == "angry": c.line([(ex - d * 12 * k, ey - 16 * k), (ex + d * 12 * k, ey - 6 * k)], fill=INK, w=6 * k)
+        if mood == "smug": c.rect(ex - 11 * k, ey - 12 * k, ex + 11 * k, ey - 1 * k, fill=EMU_HEAD, w=0)
+    return X(hx), Y(hy)
+
+# ---------------- 1930s flatbed truck (ep19) ----------------
+def old_truck(c, x, floor, s=1.0, flip=False, col=(116, 128, 84), t=0.0, spin=0.0):
+    """1930s flatbed truck (~540*s long) facing right, wheels on `floor`; x = middle of the truck.
+    spin = wheel rotation (distance / 50). Returns the flatbed deck top y (stand people there)."""
+    d = -1 if flip else 1; k = s
+    def R(x0, y0, x1, y1, fill, w=6, r=0):
+        a, b = x + d * x0 * k, x + d * x1 * k
+        c.rect(min(a, b), floor - y1 * k, max(a, b), floor - y0 * k, fill=fill, w=w, r=r * k)
+    dk = _shade(col, 0.75); lt = _shade(col, 1.2)
+    R(-270, 64, 250, 84, (60, 56, 52))                                    # chassis
+    R(-270, 84, 40, 120, (150, 110, 70))                                  # wooden flatbed deck
+    for j in range(6): R(-262 + j * 50, 86, -256 + j * 50, 118, (120, 86, 54), w=0)
+    for px0 in (-270, -170, -70, 20): R(px0, 120, px0 + 14, 178, (150, 110, 70), w=5)   # rail posts
+    R(-270, 160, 34, 174, (150, 110, 70), w=5)                            # top rail
+    R(40, 84, 160, 272, col, r=14)                                        # cab
+    R(64, 186, 140, 250, (190, 220, 240), w=5, r=6)                       # window
+    R(150, 84, 286, 186, col, r=10)                                       # hood
+    for j in range(3): R(176 + j * 30, 120, 186 + j * 30, 170, dk, w=0)   # hood vents
+    R(280, 90, 300, 190, (200, 200, 205), w=5, r=4)                       # grille
+    c.ell(x + d * 280 * k, floor - 206 * k, 18 * k, 18 * k, fill=(255, 236, 160), w=5)      # headlight
+    for wx in (-160, 200):                                                # fenders + wheels
+        c.ell(x + d * wx * k, floor - 66 * k, 70 * k, 46 * k, fill=dk, w=6)
+        R(wx - 74, 40, wx + 74, 66, dk, w=0)
+        cx, cy, r = x + d * wx * k, floor - 46 * k, 46 * k
+        c.ell(cx, cy, r, r, fill=(40, 40, 46), w=6)
+        c.ell(cx, cy, 24 * k, 24 * k, fill=(170, 170, 176), w=4)
+        for j in range(4):
+            a = spin * 2 * math.pi + j * math.pi / 2
+            c.line([(cx, cy), (cx + 22 * k * math.cos(a), cy + 22 * k * math.sin(a))], fill=INK, w=5)
+    R(40, 266, 160, 272, lt, w=0)
+    return floor - 120 * k
