@@ -20,7 +20,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] WHAT IF: What if the internet disappeared for a whole day?
 - [x] BRAIN: Why do you think of the perfect comeback too late?
 - [x] MYTH OR TRUE: Can you see the Great Wall of China from space?
-- [ ] TRUE STORY: Australia's army vs the emus, and the emus won (1932)
+- [x] TRUE STORY: Australia's army vs the emus, and the emus won (1932)
 - [ ] EVERY TYPE OF: Every type of person at the gym
 - [ ] WHAT IF: What happens if you swallow gum?
 - [ ] BRAIN: Why does your stomach growl?
