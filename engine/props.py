@@ -627,3 +627,173 @@ def phone(c, x, y, s=1.0, t=0.0, glow=True):
         for j in range(4):
             yy = y - 30 * k + (j * 20 - off + 6) * k
             if y - 28 * k < yy < y + 24 * k: c.rect(x - 12 * k, yy, x + 12 * k, yy + 6 * k, fill=(255, 255, 255), w=0)
+
+# ---------------- farm chicken (long04) ----------------
+HEN = (248, 246, 238); HEN_D = (196, 194, 190); HEN_LACE = (120, 120, 130); COMB = (226, 52, 52); BEAK = (250, 176, 50); HEN_LEG = (244, 196, 60)
+
+def chicken(c, x, floor, t=0.0, s=1.0, walk=None, flip=False, peck=0.0, flap=0.0, headless=False, mood="normal", jump=0.0):
+    """Side-view pixel rooster (~230*s tall with head), toes exactly on `floor`, facing right (flip=True faces left).
+    walk = distance/stride phase; peck 0..1 dips the head (or the neck stub) forward; flap 0..1 flaps the wing.
+    headless=True draws a short neck stub capped with a neat white bandage (cartoon, no gore).
+    mood "normal" | "shock" | "angry". jump 0..1 tucks the legs. Returns the top of the head/neck (x, y)."""
+    d = -1 if flip else 1; k = s
+    X = lambda a: x + d * a * k
+    Y = lambda b: floor - b * k
+    bob = 0.0; feet = [(-12, 0.0), (12, 0.0)]
+    if walk is not None:
+        feet = []
+        for i in range(2):
+            ph = (walk % 1.0) * 2 * math.pi + i * math.pi
+            feet.append((22 * math.sin(ph), max(0.0, math.cos(ph)) * 18))
+        bob = 4 * abs(math.sin((walk % 1.0) * 2 * math.pi))
+    if jump: feet = [(-16, 26 * jump), (4, 30 * jump)]
+    hip = (0, 62 + bob)
+    for i, (fx, fl) in enumerate(feet):
+        col = HEN_LEG if i else _shade(HEN_LEG, 0.8)
+        pts = [(X(hip[0]), Y(hip[1])), (X(fx - 6), Y((hip[1] + fl) / 2)), (X(fx), Y(fl + 2))]
+        c.line(pts, fill=INK, w=16 * k); c.line(pts, fill=col, w=8 * k)
+        for ang in (-20, 20):
+            tx = fx + 22 * (1 if ang > 0 else -0.6)
+            c.line([(X(fx), Y(fl + 2)), (X(tx), Y(fl + 2))], fill=INK, w=10 * k)
+            c.line([(X(fx), Y(fl + 2)), (X(tx), Y(fl + 2))], fill=col, w=4 * k)
+    by = 104 + bob
+    for j in range(4):                                                    # tail fan (dark, glossy)
+        a = math.radians(100 + j * 22 + 4 * math.sin(t * 3 + j))
+        tx, ty = -46 + 70 * math.cos(a), by + 20 + 70 * math.sin(a)
+        c.ell(X((tx - 46) / 2 - 6), Y((ty + by + 20) / 2 - 4), 11 * k, 26 * k, fill=(40, 44, 60) if j % 2 else (70, 80, 104), w=5)
+    c.ell(X(-4), Y(by), 58 * k, 46 * k, fill=HEN, w=6)
+    for j in range(5):                                                    # laced feather marks
+        lx = -36 + (j % 3) * 22; ly = by - 18 - (j // 3) * 16
+        c.arc(X(lx), Y(ly), 9 * k, 6 * k, 20, 160, fill=HEN_LACE, w=4)
+    wy = 26 * flap * abs(math.sin(t * 28))
+    c.ell(X(-8), Y(by + 6 + wy * 0.6), 30 * k, (18 + wy * 0.3) * k, fill=(236, 232, 220), w=5)
+    c.arc(X(-8), Y(by + 4 + wy * 0.6), 18 * k, 8 * k, 20, 160, fill=HEN_LACE, w=4)
+    # neck
+    nx, ny = 38, by + 24
+    if headless:
+        tx, ty = 46 + 26 * peck, by + 60 - 22 * peck
+        pts = [(X(nx), Y(ny)), (X(tx), Y(ty))]
+        c.line(pts, fill=INK, w=40 * k); c.line(pts, fill=HEN, w=28 * k)
+        c.ell(X(tx), Y(ty), 16 * k, 10 * k, fill=(255, 255, 255), w=5)
+        c.rect(min(X(tx - 14), X(tx + 14)), Y(ty + 2), max(X(tx - 14), X(tx + 14)), Y(ty - 12), fill=(255, 255, 255), w=4)
+        c.line([(X(tx - 10), Y(ty - 5)), (X(tx + 10), Y(ty - 5))], fill=(230, 120, 120), w=3 * k)
+        return X(tx), Y(ty + 10)
+    hx, hy = 50 + 40 * peck, by + 70 - 70 * peck + 2 * math.sin(t * 2.4)
+    pts = [(X(nx), Y(ny)), (X(hx - 4), Y(hy - 10))]
+    c.line(pts, fill=INK, w=36 * k); c.line(pts, fill=HEN, w=24 * k)
+    for j in range(3): c.rect(min(X(hx - 18 + j * 12), X(hx - 8 + j * 12)), Y(hy + 34 - abs(j - 1) * 6), max(X(hx - 18 + j * 12), X(hx - 8 + j * 12)), Y(hy + 12), fill=COMB, w=4)
+    c.ell(X(hx), Y(hy), 22 * k, 20 * k, fill=HEN, w=5)
+    c.poly([(X(hx + 18), Y(hy + 6)), (X(hx + 42), Y(hy - 2)), (X(hx + 18), Y(hy - 8))], fill=BEAK, w=4)
+    c.ell(X(hx + 12), Y(hy - 20), 7 * k, 10 * k, fill=COMB, w=3)          # wattle
+    ex, ey = X(hx + 6), Y(hy + 4)
+    if (t % 2.9) < 0.1 and mood != "shock": c.rect(ex - 6 * k, ey - 2 * k, ex + 6 * k, ey + 2 * k, fill=INK, w=0)
+    else:
+        r = 9 if mood == "shock" else 6
+        c.ell(ex, ey, r * k, r * k, fill=(255, 255, 255), w=3)
+        c.rect(ex + d * 1 * k - 2 * k, ey - 3 * k, ex + d * 1 * k + 3 * k, ey + 3 * k, fill=INK, w=0)
+        if mood == "angry": c.line([(ex - d * 10 * k, ey - 12 * k), (ex + d * 8 * k, ey - 6 * k)], fill=INK, w=5 * k)
+    return X(hx), Y(hy + 34)
+
+# ---------------- chacma baboon (long04) ----------------
+BAB = (128, 116, 96); BAB_D = (96, 86, 70); BAB_L = (170, 156, 130); BAB_SKIN = (70, 62, 66)
+
+def baboon(c, x, floor, t=0.0, s=1.0, walk=None, flip=False, arms="down", mouth="closed", cap=None, look=0):
+    """Upright chacma baboon seen 3/4 from the side (~260*s tall), feet on `floor`, facing right (flip faces left).
+    arms: "down" | "up" | "reach" (both forward, e.g. pushing a trolley or a lever) | "pull" (reach with a tug
+    animation) | "wave" | "salute". mouth "closed" | "grin" | "o". cap = colour of a little railway cap or None."""
+    d = -1 if flip else 1; k = s
+    X = lambda a: x + d * a * k
+    Y = lambda b: floor - b * k
+    bob = 0.0; lift = [0.0, 0.0]; sw = [0.0, 0.0]
+    if walk is not None:
+        ph = (walk % 1.0) * 2 * math.pi
+        lift = [max(0, math.sin(ph)) * 16, max(0, -math.sin(ph)) * 16]; sw = [10 * math.cos(ph), -10 * math.cos(ph)]
+        bob = 4 * abs(math.sin(ph))
+    else: bob = 3 * math.sin(t * 2.2)
+    # tail: arcs up from the back and hangs
+    tb = [(X(-34), Y(100 + bob)), (X(-70), Y(150 + bob)), (X(-104), Y(150 + bob)), (X(-124), Y(96 + bob + 6 * math.sin(t * 3))), (X(-130), Y(50 + bob))]
+    c.line(tb, fill=INK, w=20 * k); c.line(tb, fill=BAB_D, w=10 * k)
+    # legs (short, bent)
+    for i, lx in enumerate((-18, 20)):
+        col = BAB_D if i == 0 else BAB
+        fx = lx + sw[i]; fl = lift[i]
+        pts = [(X(lx), Y(96 + bob)), (X(lx + 16 + sw[i] * 0.5), Y(52 + fl)), (X(fx), Y(10 + fl))]
+        c.line(pts, fill=INK, w=34 * k); c.line(pts, fill=col, w=22 * k)
+        c.rect(min(X(fx - 10), X(fx + 30)), Y(14 + fl), max(X(fx - 10), X(fx + 30)), Y(fl), fill=BAB_SKIN, w=4, r=4)
+    # body
+    c.ell(X(4), Y(140 + bob), 42 * k, 60 * k, fill=BAB, w=6)
+    c.ell(X(14), Y(128 + bob), 20 * k, 36 * k, fill=BAB_L, w=0)
+    # arms
+    sh = (16, 178 + bob)
+    if arms == "up": hands = [(30, 290), (60, 286)]
+    elif arms in ("reach", "pull"):
+        tug = 16 * math.sin(t * 6) if arms == "pull" else 0
+        hands = [(96 - tug, 150), (104 - tug, 164)]
+    elif arms == "wave": hands = [(20, 90), (70 + 14 * math.sin(t * 12), 270)]
+    elif arms == "salute": hands = [(20, 90), (54, 238)]
+    else: hands = [(4 + sw[1], 84), (30 + sw[0], 84)]
+    for i, (hx_, hy_) in enumerate(hands):
+        col = BAB_D if i == 0 else BAB
+        el = ((sh[0] + hx_) / 2 + (8 if arms in ("up", "wave", "salute") else 4), (sh[1] + hy_ + bob) / 2 - (0 if arms in ("up",) else 6))
+        pts = [(X(sh[0]), Y(sh[1])), (X(el[0]), Y(el[1])), (X(hx_), Y(hy_ + bob * 0.5))]
+        c.line(pts, fill=INK, w=28 * k); c.line(pts, fill=col, w=17 * k)
+        c.ell(X(hx_), Y(hy_ + bob * 0.5), 11 * k, 11 * k, fill=BAB_SKIN, w=4)
+    # head with long muzzle
+    hx, hy = 34, 238 + bob
+    c.ell(X(hx - 4), Y(hy + 4), 36 * k, 34 * k, fill=BAB, w=6)
+    c.ell(X(hx - 24), Y(hy - 2), 14 * k, 22 * k, fill=BAB_L, w=0)                 # cheek fur
+    mz = [(X(hx + 6), Y(hy + 18)), (X(hx + 84), Y(hy + 2)), (X(hx + 86), Y(hy - 18)), (X(hx + 4), Y(hy - 24))]
+    c.poly(mz, fill=BAB_SKIN, w=5)
+    c.rect(min(X(hx + 76), X(hx + 84)), Y(hy), max(X(hx + 76), X(hx + 84)), Y(hy - 8), fill=INK, w=0)   # nostril
+    ex, ey = X(hx + 8 + look * 2), Y(hy + 20)
+    c.rect(min(X(hx - 6), X(hx + 26)), Y(hy + 34), max(X(hx - 6), X(hx + 26)), Y(hy + 26), fill=BAB_D, w=0)  # brow
+    if (t % 3.1) < 0.12: c.rect(ex - 7 * k, ey - 2 * k, ex + 7 * k, ey + 2 * k, fill=INK, w=0)
+    else:
+        c.ell(ex, ey, 8 * k, 7 * k, fill=(250, 230, 160), w=3); c.rect(ex + d * 2 * k - 2 * k, ey - 3 * k, ex + d * 2 * k + 3 * k, ey + 3 * k, fill=INK, w=0)
+    if mouth == "grin": c.line([(X(hx + 20), Y(hy - 20)), (X(hx + 64), Y(hy - 22))], fill=(250, 250, 240), w=6 * k)
+    elif mouth == "o": c.ell(X(hx + 46), Y(hy - 22), 9 * k, 8 * k, fill=(120, 36, 50), w=4)
+    c.ell(X(hx - 34), Y(hy + 22), 10 * k, 12 * k, fill=BAB_SKIN, w=4)              # ear
+    if cap:
+        c.rect(min(X(hx - 44), X(hx + 30)), Y(hy + 62), max(X(hx - 44), X(hx + 30)), Y(hy + 34), fill=cap, w=5, r=6)
+        c.rect(min(X(hx + 20), X(hx + 56)), Y(hy + 40), max(X(hx + 20), X(hx + 56)), Y(hy + 32), fill=_shade(cap, 0.7), w=4)
+    return X(hx), Y(hy + 40)
+
+# ---------------- steam train (long04) ----------------
+def steam_loco(c, x, rail, s=1.0, flip=False, col=(46, 50, 62), trim=(200, 60, 50), t=0.0, spin=0.0, smoke=True):
+    """1880s steam locomotive side view (~560*s long), wheels on `rail`, facing right (flip faces left); x = middle.
+    spin = wheel rotation (distance / 60). Returns the chimney top (x, y) for steam puffs."""
+    d = -1 if flip else 1; k = s
+    def R(x0, y0, x1, y1, fill, w=6, r=0):
+        a, b = x + d * x0 * k, x + d * x1 * k
+        c.rect(min(a, b), rail - y1 * k, max(a, b), rail - y0 * k, fill=fill, w=w, r=r * k)
+    R(-280, 50, 270, 80, (40, 40, 46))                                      # frame
+    R(-130, 80, 240, 220, col, r=40)                                        # boiler
+    for bx in (-60, 40, 140): R(bx, 80, bx + 12, 220, _shade(col, 1.4), w=0)
+    R(200, 220, 240, 330, col, w=6); R(186, 330, 254, 350, trim, w=5)       # chimney
+    R(40, 220, 100, 262, (200, 170, 70), w=5, r=14)                         # dome
+    R(-280, 80, -130, 300, trim, w=6)                                       # cab
+    R(-250, 190, -160, 270, (250, 220, 140), w=5)                           # cab window
+    R(-300, 296, -110, 316, (40, 40, 46), w=5)                              # cab roof
+    c.poly([(x + d * 270 * k, rail - 20 * k), (x + d * 330 * k, rail - 20 * k), (x + d * 270 * k, rail - 80 * k)], fill=(150, 150, 160), w=5)  # cow-catcher
+    c.ell(x + d * 250 * k, rail - 250 * k, 18 * k, 18 * k, fill=(255, 236, 160), w=5)      # lamp
+    for wx, r in ((-200, 50), (-60, 62), (90, 62), (210, 40)):
+        cx, cy, rr = x + d * wx * k, rail - r * k, r * k
+        c.ell(cx, cy, rr, rr, fill=trim, w=6); c.ell(cx, cy, rr * 0.3, rr * 0.3, fill=(60, 60, 66), w=4)
+        for j in range(6):
+            a = spin * 2 * math.pi + j * math.pi / 3
+            c.line([(cx, cy), (cx + rr * 0.85 * math.cos(a), cy + rr * 0.85 * math.sin(a))], fill=INK, w=4)
+    a = spin * 2 * math.pi                                                  # coupling rod
+    p1 = (x + d * (-60 * k) + 30 * k * math.cos(a), rail - 62 * k + 30 * k * math.sin(a))
+    p2 = (x + d * (90 * k) + 30 * k * math.cos(a), rail - 62 * k + 30 * k * math.sin(a))
+    c.line([p1, p2], fill=(200, 200, 210), w=10 * k)
+    top = (x + d * 220 * k, rail - 350 * k)
+    if smoke:
+        for j in range(5):
+            u = (t * 0.9 + j / 5) % 1
+            c.ell(top[0] - d * 120 * u * k, top[1] - 200 * u * k, (20 + 50 * u) * k, (16 + 40 * u) * k, fill=(236, 236, 240) if j % 2 else (210, 210, 220), w=4)
+    return top
+
+def rail_track(c, rail, x0=-20, x1=1940):
+    """Rails + wooden sleepers; wheels sit on `rail`."""
+    for xx in range(int(x0), int(x1), 70): c.rect(xx, rail + 4, xx + 44, rail + 26, fill=(110, 76, 50), w=4)
+    c.rect(x0, rail - 2, x1, rail + 10, fill=(170, 170, 180), w=4)
