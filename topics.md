@@ -21,7 +21,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] BRAIN: Why do you think of the perfect comeback too late?
 - [x] MYTH OR TRUE: Can you see the Great Wall of China from space?
 - [x] TRUE STORY: Australia's army vs the emus, and the emus won (1932)
-- [ ] EVERY TYPE OF: Every type of person at the gym
+- [x] EVERY TYPE OF: Every type of person at the gym
 - [ ] WHAT IF: What happens if you swallow gum?
 - [ ] BRAIN: Why does your stomach growl?
 - [ ] TRUE STORY: The boy who built a windmill from junk to save his village (William Kamkwamba)
