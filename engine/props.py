@@ -549,3 +549,81 @@ def old_truck(c, x, floor, s=1.0, flip=False, col=(116, 128, 84), t=0.0, spin=0.
             c.line([(cx, cy), (cx + 22 * k * math.cos(a), cy + 22 * k * math.sin(a))], fill=INK, w=5)
     R(40, 266, 160, 272, lt, w=0)
     return floor - 120 * k
+
+# ---------------- gym ----------------
+IRON = (70, 72, 86); IRON_L = (120, 124, 140); CHROME = (200, 204, 214)
+
+def dumbbell(c, x, y, s=1.0, col=IRON, lift=0.0):
+    """Dumbbell seen from the front, axis horizontal, centred on (x, y) (= where the hand grips), 130*s wide.
+    col = plate colour (a tiny pink one reads as "baby weight")."""
+    k = s
+    c.rect(x - 46 * k, y - 6 * k, x + 46 * k, y + 6 * k, fill=CHROME, w=4)
+    for sx in (-1, 1):
+        c.rect(x + sx * 40 * k - 10 * k, y - 26 * k, x + sx * 40 * k + 10 * k, y + 26 * k, fill=col, w=5, r=4 * k)
+        c.rect(x + sx * 56 * k - 8 * k, y - 20 * k, x + sx * 56 * k + 8 * k, y + 20 * k, fill=_shade(col, 0.8), w=5, r=4 * k)
+
+def barbell(c, x, y, s=1.0, plates=3, col=(60, 60, 70)):
+    """Barbell bar centred on (x, y) with `plates` big plates on each side (360*s wide bar)."""
+    k = s
+    c.rect(x - 180 * k, y - 6 * k, x + 180 * k, y + 6 * k, fill=CHROME, w=4)
+    for sx in (-1, 1):
+        for j in range(plates):
+            px_ = x + sx * (128 + j * 18) * k
+            h = (62 - j * 4) * k
+            c.rect(px_ - 9 * k, y - h, px_ + 9 * k, y + h, fill=col if j % 2 == 0 else _shade(col, 1.4), w=5, r=4 * k)
+
+def treadmill(c, x, floor, t=0.0, speed=0.0, w=380, col=(60, 62, 74), screen=None, dust=0.0):
+    """Treadmill, console on the right, deck standing on `floor`. speed = belt speed (px/s) for the moving stripes.
+    Returns the belt top y (put the runner's feet there). dust 0..1 draws cobwebs (nobody uses it)."""
+    x0, x1 = x - w / 2, x + w / 2
+    top = floor - 54
+    c.rect(x1 - 40, floor - 340, x1 - 20, top, fill=IRON_L, w=5)                 # upright post
+    c.rect(x1 - 110, floor - 380, x1 + 10, floor - 330, fill=col, w=6, r=8)        # console
+    c.rect(x1 - 98, floor - 370, x1 - 2, floor - 342, fill=(40, 200, 120) if speed > 0 else (24, 40, 36), w=3)
+    if screen: c.text(screen, x1 - 50, floor - 356, 18, fill=(10, 40, 20), sw=0)
+    c.rect(x1 - 130, floor - 300, x1 - 40, floor - 286, fill=IRON_L, w=4)         # handle bar
+    c.rect(x0, top, x1, floor - 16, fill=col, w=6, r=8)                            # deck
+    c.rect(x0 + 16, top - 8, x1 - 16, top + 6, fill=(36, 36, 44), w=4)            # belt
+    off = (t * speed) % 60
+    for j in range(int(w / 60) + 1):
+        bx = x1 - 20 - j * 60 - off
+        if x0 + 20 < bx < x1 - 20: c.rect(bx - 3, top - 6, bx + 3, top + 4, fill=(80, 80, 92), w=0)
+    for fx in (x0 + 24, x1 - 24): c.rect(fx - 14, floor - 16, fx + 14, floor, fill=INK, w=0)
+    if dust > 0:
+        r = 70 * dust; cx, cy = x1 - 30, floor - 330
+        for a in range(0, 100, 25):
+            aa = math.radians(90 + a)
+            c.line([(cx, cy), (cx + r * math.cos(aa), cy + r * math.sin(aa) * 0.9)], fill=(230, 230, 236), w=3)
+        for rr in (0.4, 0.75, 1.0):
+            pts = [(cx + r * rr * math.cos(math.radians(90 + a)), cy + r * rr * math.sin(math.radians(90 + a)) * 0.9) for a in range(0, 76, 25)]
+            c.line(pts, fill=(230, 230, 236), w=3)
+    return top - 8
+
+def weight_machine(c, x, floor, seat_top, col=(200, 60, 60), stack_up=0.0):
+    """Weight machine: a padded bench (pad top exactly at `seat_top`) in front of a frame with a weight stack.
+    stack_up lifts the top plates (px) when someone actually uses it."""
+    c.rect(x - 30, floor - 520, x - 10, floor, fill=IRON_L, w=5)                  # frame behind
+    c.rect(x + 150, floor - 520, x + 170, floor, fill=IRON_L, w=5)
+    c.rect(x - 40, floor - 540, x + 180, floor - 515, fill=IRON_L, w=5)
+    for j in range(8):                                                              # weight stack
+        y = floor - 60 - j * 34 - (stack_up if j > 4 else 0)
+        c.rect(x + 20, y - 28, x + 140, y, fill=(60, 60, 70) if j % 2 else (80, 80, 92), w=4)
+    c.line([(x + 80, floor - 540), (x + 80, floor - 60 - 7 * 34 - 28 - stack_up)], fill=INK, w=5)
+    if floor - seat_top > 60:                                                       # tall seat: pad on a post
+        c.rect(x - 110, floor - 18, x + 110, floor, fill=IRON, w=5, r=4)
+        c.rect(x - 20, seat_top + 30, x + 20, floor - 14, fill=IRON_L, w=5)
+        c.rect(x - 140, seat_top, x + 140, seat_top + 34, fill=col, w=6, r=10)
+    else:                                                                           # low seat: padded box on the floor
+        c.rect(x - 140, floor - 14, x + 140, floor, fill=IRON, w=5, r=4)
+        c.rect(x - 130, seat_top, x + 130, floor - 10, fill=col, w=6, r=8)
+
+def phone(c, x, y, s=1.0, t=0.0, glow=True):
+    """Smartphone held upright, centred on (x, y), with a scrolling feed."""
+    k = s
+    c.rect(x - 22 * k, y - 38 * k, x + 22 * k, y + 38 * k, fill=(30, 30, 40), w=4, r=6 * k)
+    c.rect(x - 16 * k, y - 30 * k, x + 16 * k, y + 30 * k, fill=(120, 190, 255) if glow else (40, 50, 70), w=0)
+    if glow:
+        off = (t * 60) % 20
+        for j in range(4):
+            yy = y - 30 * k + (j * 20 - off + 6) * k
+            if y - 28 * k < yy < y + 24 * k: c.rect(x - 12 * k, yy, x + 12 * k, yy + 6 * k, fill=(255, 255, 255), w=0)
