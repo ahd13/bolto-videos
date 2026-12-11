@@ -24,7 +24,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] EVERY TYPE OF: Every type of person at the gym
 - [x] WHAT IF: What happens if you swallow gum?
 - [x] BRAIN: Why does your stomach growl?
-- [ ] TRUE STORY: The boy who built a windmill from junk to save his village (William Kamkwamba)
+- [x] TRUE STORY: The boy who built a windmill from junk to save his village (William Kamkwamba)
 - [ ] BOLTO TRIES: Bolto tries to survive a zombie apocalypse using science
 - [ ] WHAT IF: What if you fell into a black hole?
 - [ ] BRAIN: Why is yawning contagious?
