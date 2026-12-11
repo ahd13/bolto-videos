@@ -797,3 +797,122 @@ def rail_track(c, rail, x0=-20, x1=1940):
     """Rails + wooden sleepers; wheels sit on `rail`."""
     for xx in range(int(x0), int(x1), 70): c.rect(xx, rail + 4, xx + 44, rail + 26, fill=(110, 76, 50), w=4)
     c.rect(x0, rail - 2, x1, rail + 10, fill=(170, 170, 180), w=4)
+
+# ---------------- village: hut, junk windmill, bicycle, fan, radio, bookshelf ----------------
+MUD = (196, 120, 76); THATCH = (214, 176, 96)
+
+def hut(c, x, floor, w=360, h=230, lit=0.0, col=MUD, door=True):
+    """Mud-brick house with a thatched roof, centred on x, standing on `floor`. lit 0..1 makes the window glow.
+    Returns the window centre (x, y)."""
+    x0, x1, y0 = x - w / 2, x + w / 2, floor - h
+    c.rect(x0, y0, x1, floor, fill=col, w=6)
+    for j in range(1, int(h / 34)):                                       # brick courses
+        y = y0 + j * 34
+        c.line([(x0 + 6, y), (x1 - 6, y)], fill=_shade(col, 0.8), w=4)
+        for k in range(int(w / 60)):
+            bx = x0 + 30 + k * 60 + (30 if j % 2 else 0)
+            if bx < x1 - 20: c.line([(bx, y - 30), (bx, y)], fill=_shade(col, 0.8), w=4)
+    c.poly([(x0 - 50, y0 + 10), (x, y0 - h * 0.62), (x1 + 50, y0 + 10)], fill=THATCH, w=6)    # thatch roof
+    for j in range(7):
+        a = (j + 1) / 8
+        c.line([(x, y0 - h * 0.62 + 20), (x0 - 50 + (w + 100) * a, y0 + 4)], fill=_shade(THATCH, 0.78), w=4)
+    if door:
+        c.rect(x - w * 0.36, floor - 150, x - w * 0.36 + 80, floor, fill=(64, 42, 34), w=5)
+    wx, wy = x + w * 0.2, y0 + h * 0.42
+    glow = tuple(int(a + (b - a) * lit) for a, b in zip((52, 40, 46), (255, 222, 110)))
+    if lit > 0.3:
+        c.ell(wx, wy, 90 * lit, 80 * lit, fill=(255, 236, 160), ol=None, w=0)
+    c.rect(wx - 44, wy - 40, wx + 44, wy + 40, fill=glow, w=5)
+    c.line([(wx, wy - 40), (wx, wy + 40)], fill=INK, w=4)
+    return wx, wy
+
+POLE = (150, 104, 62); BLADE = (120, 170, 210)
+
+def junk_windmill(c, x, floor, h=700, t=0.0, spin=0.0, built=1.0, rotor=True, s=1.0):
+    """The junk windmill: two blue-gum poles with rungs (a ladder), a platform, a bicycle-wheel hub with four
+    flattened-pipe blades and a tail vane. Feet exactly on `floor`. spin = rotor angle in turns.
+    built 0..1 grows the tower from the ground. Returns (hub_x, hub_y, rung_gap, pole_xs)."""
+    k = s
+    top = floor - h * built
+    lx, rx = x - 60 * k, x + 60 * k
+    for px_ in (lx, rx):                                                   # upright poles (plain rectangles)
+        c.rect(px_ - 14 * k, top, px_ + 14 * k, floor, fill=POLE, w=5)
+        c.rect(px_ - 14 * k, top, px_ - 6 * k, floor, fill=_shade(POLE, 1.15), w=0)
+    gap = 70 * k
+    n = int((floor - top) / gap)
+    for j in range(1, n + 1):                                             # rungs = ladder
+        y = floor - j * gap
+        if y > top + 10: c.rect(lx + 14 * k, y - 6 * k, rx - 14 * k, y + 6 * k, fill=_shade(POLE, 0.85), w=4)
+    if built < 0.999 or not rotor:
+        return x, top, gap, (lx, rx)
+    c.rect(lx - 40 * k, top - 14 * k, rx + 40 * k, top + 10 * k, fill=_shade(POLE, 0.9), w=5)    # platform
+    hx, hy = x, top - 70 * k
+    c.rect(x - 10 * k, hy, x + 10 * k, top - 14 * k, fill=(110, 110, 116), w=4)                     # shaft post
+    c.rect(x + 20 * k, hy - 14 * k, x + 150 * k, hy + 6 * k, fill=(150, 150, 156), w=4)             # tail boom
+    c.rect(x + 120 * k, hy - 70 * k, x + 170 * k, hy + 40 * k, fill=(200, 80, 60), w=5)             # tail vane
+    for j in range(4):                                                     # blades
+        a = spin * 2 * math.pi + j * math.pi / 2
+        p0 = (hx + 30 * k * math.cos(a), hy + 30 * k * math.sin(a))
+        p1 = (hx + 190 * k * math.cos(a), hy + 190 * k * math.sin(a))
+        c.line([p0, p1], fill=INK, w=40 * k); c.line([p0, p1], fill=BLADE, w=28 * k)
+    c.ell(hx, hy, 40 * k, 40 * k, fill=(60, 60, 66), w=5)                  # bicycle-wheel hub
+    c.ell(hx, hy, 14 * k, 14 * k, fill=(190, 190, 196), w=4)
+    return hx, hy, gap, (lx, rx)
+
+def bicycle(c, x, floor, s=1.0, wheels=2, spin=0.0, col=(200, 60, 60)):
+    """Side-view bicycle, wheels resting on `floor`. wheels=1 -> the broken one (rear wheel only)."""
+    k = s; r = 70 * k
+    rw, fw = x - 110 * k, x + 110 * k
+    for j, wx in enumerate((rw, fw)):
+        if j == 1 and wheels < 2:
+            continue
+        c.ell(wx, floor - r, r, r, fill=None, ol=INK, w=10 * k)
+        for i in range(4):
+            a = spin * 2 * math.pi + i * math.pi / 4
+            c.line([(wx - r * 0.9 * math.cos(a), floor - r - r * 0.9 * math.sin(a)),
+                    (wx + r * 0.9 * math.cos(a), floor - r + r * 0.9 * math.sin(a))], fill=(150, 150, 156), w=3)
+        c.ell(wx, floor - r, 8 * k, 8 * k, fill=INK, w=0)
+    hub = (x - 20 * k, floor - r)
+    seat = (x - 40 * k, floor - r - 90 * k); head = (x + 70 * k, floor - r - 100 * k)
+    frame = [((rw, floor - r), hub), (hub, seat), ((rw, floor - r), seat), (seat, head), (hub, head), (head, (fw, floor - r))]
+    for a, b in frame:
+        c.line([a, b], fill=INK, w=16 * k); c.line([a, b], fill=col, w=8 * k)
+    c.rect(seat[0] - 30 * k, seat[1] - 12 * k, seat[0] + 26 * k, seat[1] + 2 * k, fill=(50, 50, 56), w=4)
+    c.rect(head[0] - 6 * k, head[1] - 30 * k, head[0] + 6 * k, head[1], fill=(150, 150, 156), w=3)
+    c.rect(head[0] - 30 * k, head[1] - 36 * k, head[0] + 20 * k, head[1] - 26 * k, fill=(60, 60, 66), w=3)
+    c.ell(hub[0], hub[1], 16 * k, 16 * k, fill=(150, 150, 156), w=4)
+
+def fan(c, x, y, s=1.0, ang=0.0, col=(120, 130, 120)):
+    """Old tractor cooling fan seen from the front, centred at (x, y); ang in turns."""
+    k = s
+    c.ell(x, y, 80 * k, 80 * k, fill=(70, 72, 70), w=6)
+    for j in range(4):
+        a = ang * 2 * math.pi + j * math.pi / 2
+        c.ell(x + 46 * k * math.cos(a), y + 46 * k * math.sin(a), 30 * k, 30 * k, fill=col, w=4)
+    c.ell(x, y, 18 * k, 18 * k, fill=(170, 100, 60), w=4)
+
+def radio(c, x, floor, s=1.0, col=(150, 80, 56)):
+    """Small boxy radio standing on `floor` with a speaker grille, a dial and an antenna."""
+    k = s
+    c.line([(x + 50 * k, floor - 110 * k), (x + 90 * k, floor - 200 * k)], fill=(180, 180, 186), w=6)
+    c.rect(x - 90 * k, floor - 110 * k, x + 90 * k, floor, fill=col, w=5, r=12 * k)
+    c.ell(x - 36 * k, floor - 55 * k, 34 * k, 34 * k, fill=(60, 50, 50), w=4)
+    for j in range(3): c.rect(x - 58 * k, floor - 75 * k + j * 16 * k, x - 14 * k, floor - 69 * k + j * 16 * k, fill=(110, 90, 80), w=0)
+    c.rect(x + 20 * k, floor - 80 * k, x + 70 * k, floor - 54 * k, fill=(250, 226, 150), w=4)
+    c.ell(x + 46 * k, floor - 28 * k, 12 * k, 12 * k, fill=(220, 220, 224), w=3)
+
+def bookshelf(c, x, floor, w=380, h=460, col=(140, 92, 56)):
+    """Wooden bookshelf on `floor` with three shelves of coloured book spines."""
+    x0, x1, y0 = x - w / 2, x + w / 2, floor - h
+    c.rect(x0, y0, x1, floor, fill=_shade(col, 0.7), w=6)
+    cols = [(200, 70, 60), (70, 130, 200), (230, 190, 70), (80, 170, 100), (170, 90, 170), (230, 140, 60)]
+    sh = (h - 30) / 3
+    for r in range(3):
+        sy = y0 + 15 + (r + 1) * sh
+        bx = x0 + 18; j = r * 2
+        while bx < x1 - 40:
+            bw = 26 + (j * 7) % 18; bh = sh - 22 - (j * 11) % 30
+            c.rect(bx, sy - bh, bx + bw, sy - 4, fill=cols[j % len(cols)], w=4)
+            bx += bw + 4; j += 1
+        c.rect(x0, sy - 4, x1, sy + 10, fill=col, w=5)
+    c.rect(x0, y0, x1, y0 + 18, fill=col, w=5)
