@@ -26,7 +26,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] BRAIN: Why does your stomach growl?
 - [x] TRUE STORY: The boy who built a windmill from junk to save his village (William Kamkwamba)
 - [x] BOLTO TRIES: Bolto tries to survive a zombie apocalypse using science
-- [ ] WHAT IF: What if you fell into a black hole?
+- [x] WHAT IF: What if you fell into a black hole?
 - [ ] BRAIN: Why is yawning contagious?
 - [ ] TRUE STORY: The craziest Olympic marathon ever (St. Louis 1904)
 - [ ] MYTH OR TRUE: Do we only use 10% of our brain?
