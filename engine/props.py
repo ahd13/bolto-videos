@@ -982,3 +982,46 @@ def ant(c, x, y, s=1.0, t=0.0, flip=False, walk=None, col=(60, 40, 36), bite=0.0
         if stalk > 0.6:
             q = (stalk - 0.6) / 0.4
             c.ell(hx - d * 16 * k, top, 22 * k * q + 2, 30 * k * q + 2, fill=(240, 150, 60), w=4)
+
+# ---------------- black hole (ep25) ----------------
+def black_hole(c, x, y, r, t=0.0, spin=1.0, glow=True, face=None, core=(0, 0, 0)):
+    """Cartoon black hole centred on (x, y): black disc of radius r, a glowing orange ring hugging it, and a flat
+    swirling disk of hot gas (about 4.4*r wide) seen slightly from above. Draw what falls IN FRONT of it afterwards.
+    spin scales the swirl speed. core = colour of the hole (a dark purple lets Bolto's black hoodie read on it). face="grin"/"o" adds two hungry eyes and a mouth (for comedy beats)."""
+    R, Ri = 2.2 * r, 1.25 * r                         # disk outer / inner radius
+    tilt = 0.28
+    if glow:
+        c.ell(x, y, R + 60, R * tilt + 90 + r * 0.6, fill=(60, 24, 70), w=0)
+        c.ell(x, y, r * 1.5, r * 1.5, fill=(90, 34, 80), w=0)
+    def ring(a0, a1, rout, rin, col):
+        n = 24
+        outer = [(x + rout * math.cos(a0 + (a1 - a0) * i / n), y + rout * tilt * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
+        inner = [(x + rin * math.cos(a1 - (a1 - a0) * i / n), y + rin * tilt * math.sin(a1 - (a1 - a0) * i / n)) for i in range(n + 1)]
+        c.poly(outer + inner, fill=col, w=0)
+    # back half of the disk (behind the hole)
+    ring(math.pi, 2 * math.pi, R, Ri, (230, 110, 50)); ring(math.pi, 2 * math.pi, (R + Ri) / 2, Ri, (255, 190, 90))
+    # light bent over the top: a bright ring hugging the hole
+    c.ell(x, y, r + 16, r + 16, fill=(255, 170, 70), w=0)
+    c.ell(x, y, r + 7, r + 7, fill=(255, 236, 170), w=0)
+    c.ell(x, y, r, r, fill=core, w=0)
+    # front half of the disk
+    ring(0, math.pi, R, Ri, (230, 110, 50)); ring(0, math.pi, (R + Ri) / 2, Ri, (255, 190, 90))
+    c.arc(x, y, R, R * tilt, 0, 180, fill=INK, w=6); c.arc(x, y, R, R * tilt, 180, 360, fill=INK, w=6)
+    # swirling hot blobs riding the disk
+    for k in range(10):
+        a = t * 1.6 * spin + k * 2 * math.pi / 10
+        rr = Ri + (R - Ri) * (0.25 + 0.5 * ((k * 37) % 10) / 10)
+        bx, by = x + rr * math.cos(a), y + rr * tilt * math.sin(a)
+        if math.sin(a) < 0 and abs(bx - x) < r * 0.95 and by > y - r: continue      # hidden behind the hole
+        sz = 10 if math.sin(a) > 0 else 7
+        c.rect(bx - sz, by - sz * 0.6, bx + sz, by + sz * 0.6, fill=(255, 245, 200), w=0)
+    if face:
+        blink = (t % 2.7) < 0.12
+        for sx in (-1, 1):
+            ex = x + sx * r * 0.38; ey = y - r * 0.38
+            if blink: c.line([(ex - r * 0.14, ey), (ex + r * 0.14, ey)], fill=(255, 236, 170), w=6)
+            else:
+                c.rect(ex - r * 0.14, ey - r * 0.12, ex + r * 0.14, ey + r * 0.12, fill=(255, 236, 170), w=0)
+                c.rect(ex - r * 0.04 + sx * r * 0.04, ey - r * 0.06, ex + r * 0.06 + sx * r * 0.04, ey + r * 0.06, fill=(0, 0, 0), w=0)
+        if face == "grin": c.arc(x, y - r * 0.02, r * 0.42, r * 0.28, 15, 165, fill=(255, 236, 170), w=8)
+        else: c.ell(x, y + r * 0.02, r * 0.14, r * 0.12, fill=None, ol=(255, 236, 170), w=6)
