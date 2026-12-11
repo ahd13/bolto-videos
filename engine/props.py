@@ -916,3 +916,69 @@ def bookshelf(c, x, floor, w=380, h=460, col=(140, 92, 56)):
             bx += bw + 4; j += 1
         c.rect(x0, sy - 4, x1, sy + 10, fill=col, w=5)
     c.rect(x0, y0, x1, y0 + 18, fill=col, w=5)
+
+def laptop(c, x, top, s=1.0, col=(70, 74, 90), screen=(30, 40, 60), lid=1.0):
+    """Generic laptop (no logo) standing on a table whose top is `top`, centred on x, about 300*s wide.
+    lid 0..1 = how open. Returns the screen box (x0, y0, x1, y1) to draw on (None when closed)."""
+    k = s
+    c.rect(x - 160 * k, top - 22 * k, x + 160 * k, top, fill=_shade(col, 1.15), w=5, r=6)        # base
+    c.rect(x - 50 * k, top - 14 * k, x + 50 * k, top - 8 * k, fill=_shade(col, 0.7), w=0)
+    if lid < 0.1: return None
+    h = 210 * k * lid
+    c.rect(x - 140 * k, top - 22 * k - h, x + 140 * k, top - 22 * k, fill=col, w=6, r=8)          # lid
+    box = (x - 124 * k, top - 22 * k - h + 16 * k, x + 124 * k, top - 36 * k)
+    c.rect(*box, fill=screen, w=3)
+    return box
+
+def backpack(c, x, floor, s=1.0, col=(210, 70, 60), open_=0.0):
+    """Upright backpack standing on `floor`, centred on x, about 220*s wide and 260*s tall. open_ 0..1 flips the top
+    flap back so things can drop in (the opening is at y = floor - 250*s)."""
+    k = s; y0 = floor - 250 * k
+    c.rect(x - 110 * k, y0, x + 110 * k, floor, fill=col, w=6, r=int(30 * k))
+    c.rect(x - 80 * k, floor - 120 * k, x + 80 * k, floor - 20 * k, fill=_shade(col, 0.82), w=5, r=int(16 * k))  # pocket
+    c.rect(x - 30 * k, floor - 112 * k, x + 30 * k, floor - 96 * k, fill=(60, 60, 70), w=0)                       # zip
+    c.rect(x - 30 * k, y0 - 40 * k, x + 30 * k, y0 + 6 * k, fill=None, ol=INK, w=int(10 * k))                    # handle
+    if open_ > 0.05:
+        c.rect(x - 96 * k, y0 + 6 * k, x + 96 * k, y0 + 40 * k, fill=(40, 30, 34), w=4)                          # opening
+        lift = 80 * k * open_
+        c.rect(x - 110 * k, y0 - lift - 40 * k, x + 110 * k, y0 - lift, fill=_shade(col, 1.1), w=5, r=int(14 * k))  # flap up
+    else:
+        c.rect(x - 110 * k, y0, x + 110 * k, y0 + 90 * k, fill=_shade(col, 1.1), w=5, r=int(26 * k))            # flap
+        c.rect(x - 14 * k, y0 + 70 * k, x + 14 * k, y0 + 98 * k, fill=YEL, w=3)
+
+def ant(c, x, y, s=1.0, t=0.0, flip=False, walk=None, col=(60, 40, 36), bite=0.0, stalk=0.0, legs_out=0.0):
+    """Side-view pixel ant (~240*s long) centred on its thorax at (x, y), facing right (flip faces left); feet at
+    y + 50*s. walk = cycle phase for leg motion. bite 0..1 opens/closes the jaws. stalk 0..1 grows a fungus stalk out of
+    the back of the head (zombie-ant fungus). legs_out 0..1 stiffens the legs outward (death grip)."""
+    d = -1 if flip else 1; k = s
+    hx = x + d * 78 * k; ax = x - d * 92 * k
+    # legs (3 pairs, from the thorax)
+    for i, lx in enumerate((-22, 0, 22)):
+        ph = (walk or 0) * 2 * math.pi + i * 2.1
+        sw = 16 * math.sin(ph) if walk is not None else 0
+        for side in (0, 1):
+            off = sw * (1 if side == 0 else -1)
+            kx = x + d * (lx + (lx * 0.6)) * k + off * k
+            spread = 1 + 0.6 * legs_out
+            c.line([(x + d * lx * k, y + 4 * k), (kx + d * (lx * 0.4) * spread * k, y - 18 * k),
+                    (x + d * (lx * 1.9 * spread) * k + off * k, y + 50 * k)], fill=INK if side else _shade(col, 0.8), w=int(7 * k) + 1)
+    c.ell(ax, y - 6 * k, 58 * k, 42 * k, fill=col, w=5)                      # abdomen
+    c.ell(ax - d * 14 * k, y - 20 * k, 16 * k, 10 * k, fill=_shade(col, 1.6), w=0)
+    c.ell(x, y - 4 * k, 34 * k, 22 * k, fill=col, w=5)                       # thorax
+    c.ell(hx, y - 14 * k, 32 * k, 28 * k, fill=col, w=5)                     # head
+    c.rect(hx + d * 6 * k - 6 * k, y - 26 * k, hx + d * 6 * k + 6 * k, y - 14 * k, fill=(250, 250, 250), w=0)  # eye
+    c.rect(hx + d * 8 * k - 3 * k, y - 22 * k, hx + d * 8 * k + 3 * k, y - 16 * k, fill=INK, w=0)
+    gap = 14 * k * (0.5 + 0.5 * math.sin(bite * math.pi * 2)) if bite else 10 * k
+    jx = hx + d * 30 * k
+    c.line([(jx, y - 6 * k), (jx + d * 22 * k, y - 6 * k - gap / 2)], fill=INK, w=int(8 * k) + 1)       # jaws
+    c.line([(jx, y - 2 * k), (jx + d * 22 * k, y - 2 * k + gap / 2)], fill=INK, w=int(8 * k) + 1)
+    for sgn in (1, -1):                                                     # antennae
+        c.line([(hx + d * 8 * k, y - 38 * k), (hx + d * (30 + 6 * sgn) * k, y - 78 * k), (hx + d * (56 + 6 * sgn) * k, y - 70 * k)],
+               fill=INK, w=int(6 * k) + 1)
+    if stalk > 0.02:
+        top = y - 40 * k - 200 * k * stalk
+        c.line([(hx - d * 10 * k, y - 36 * k), (hx - d * 24 * k, (y - 36 * k + top) / 2), (hx - d * 16 * k, top)],
+               fill=(220, 190, 120), w=int(14 * k) + 1)
+        if stalk > 0.6:
+            q = (stalk - 0.6) / 0.4
+            c.ell(hx - d * 16 * k, top, 22 * k * q + 2, 30 * k * q + 2, fill=(240, 150, 60), w=4)
