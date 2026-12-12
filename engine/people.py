@@ -5,7 +5,7 @@
 
 arms: "down", "wave", "up", "point", "shrug", "hips", "pump", "cover", "flail", "talk" or ((upper, bend), (upper, bend)).
 walk: cycle phase (distance / stride) or None. talk: True = mouth flaps while t runs, "vo" = follows narration audio,
-False = closed. Extras: glasses, tie, bandage, hair colour/style ("short", "long", "bald", "cap"), skin, pants.
+False = closed. mouth: "line" | "smile" | "o" | "yawn" (eyes shut, big open mouth). Extras: glasses, tie, bandage, hair colour/style ("short", "long", "bald", "cap"), skin, pants.
 """
 import math
 import px
@@ -53,7 +53,7 @@ def person(c, x, feet, t, shirt=(240, 240, 235), pants=(60, 66, 90), hair=(40, 3
     # head
     hy = top - 40 * k + (bob * 0.5)
     c.ell(x, hy, 38 * k, 42 * k, fill=skin, w=5)
-    blink = (t % 3.3) < 0.12
+    blink = (t % 3.3) < 0.12 or mouth == "yawn"
     ex = 4 * d * k
     for sx in (-12, 12):
         if blink: c.rect(x + ex + (sx - 5) * k, hy - 4 * k, x + ex + (sx + 5) * k, hy, fill=INK, w=0)
@@ -61,11 +61,13 @@ def person(c, x, feet, t, shirt=(240, 240, 235), pants=(60, 66, 90), hair=(40, 3
     if glasses: c.rect(x + ex - 26 * k, hy - 13 * k, x + ex + 26 * k, hy + 11 * k, fill=None, ol=INK, w=4)
     lvl = px.vo_level(t) if talk == "vo" else ((0.5 + 0.5 * math.sin(t * 22)) if talk else 0)
     my = hy + 24 * k
-    if mouth == "o" or lvl > 0.6: c.ell(x + ex, my, 9 * k, 9 * k, fill=(120, 36, 50), w=4)
+    if mouth == "yawn":                  # big yawn: eyes squeezed shut (above), tall open mouth with a tongue
+        c.ell(x + ex, my - 4 * k, 14 * k, 18 * k, fill=(120, 36, 50), w=4)
+        c.ell(x + ex, my + 7 * k, 8 * k, 5 * k, fill=(230, 110, 120), w=0)
+    elif mouth == "o" or lvl > 0.6: c.ell(x + ex, my, 9 * k, 9 * k, fill=(120, 36, 50), w=4)
     elif lvl > 0.2: c.rect(x + ex - 9 * k, my - 4 * k, x + ex + 9 * k, my + 5 * k, fill=(120, 36, 50), w=3)
     elif mouth == "smile": c.arc(x + ex, my - 8 * k, 12 * k, 8 * k, 20, 160, fill=INK, w=5)
     else: c.rect(x + ex - 10 * k, my - 2 * k, x + ex + 10 * k, my + 2 * k, fill=INK, w=0)
-    if style == "long": c.rect(x - 44 * k, hy - 52 * k, x + 44 * k, hy + 40 * k, fill=None, ol=None, w=0)
     if style == "bald": c.arc(x, hy - 10 * k, 40 * k, 34 * k, 200, 340, fill=hair, w=10 * k)
     elif style == "cap":
         c.rect(x - 40 * k, hy - 48 * k, x + 40 * k, hy - 22 * k, fill=hair, w=5, r=14 * k)
