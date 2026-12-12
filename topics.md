@@ -28,7 +28,7 @@ Formats: WHAT IF (crazy scenario) / BRAIN (why your body or brain does that) / E
 - [x] BOLTO TRIES: Bolto tries to survive a zombie apocalypse using science
 - [x] WHAT IF: What if you fell into a black hole?
 - [x] BRAIN: Why is yawning contagious?
-- [ ] TRUE STORY: The craziest Olympic marathon ever (St. Louis 1904)
+- [x] TRUE STORY: The craziest Olympic marathon ever (St. Louis 1904)
 - [ ] MYTH OR TRUE: Do we only use 10% of our brain?
 - [ ] EVERY TYPE OF: Every type of friend in a group chat
 - [ ] WHAT IF: What if the Moon disappeared?
