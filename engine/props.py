@@ -1025,3 +1025,85 @@ def black_hole(c, x, y, r, t=0.0, spin=1.0, glow=True, face=None, core=(0, 0, 0)
                 c.rect(ex - r * 0.04 + sx * r * 0.04, ey - r * 0.06, ex + r * 0.06 + sx * r * 0.04, ey + r * 0.06, fill=(0, 0, 0), w=0)
         if face == "grin": c.arc(x, y - r * 0.02, r * 0.42, r * 0.28, 15, 165, fill=(255, 236, 170), w=8)
         else: c.ell(x, y + r * 0.02, r * 0.14, r * 0.12, fill=None, ol=(255, 236, 170), w=6)
+
+# ---------------- 1904 race ----------------
+CAR04 = (176, 40, 44); BRASS = (226, 180, 70)
+
+def old_car(c, x, floor, s=1.0, flip=False, col=CAR04, t=0.0, spin=0.0, smoke=0.0):
+    """1900s open 'horseless carriage' (~460*s long) facing right, big spoked wheels on `floor`; x = middle.
+    spin = wheel turns (distance / 260). smoke 0..1 puffs grey smoke from the bonnet (breakdown).
+    Returns (seat_top_y, driver_x, passenger_x) so people can sit in it."""
+    d = -1 if flip else 1; k = s
+    def R(x0, y0, x1, y1, fill, w=6, r=0):
+        a, b = x + d * x0 * k, x + d * x1 * k
+        c.rect(min(a, b), floor - y1 * k, max(a, b), floor - y0 * k, fill=fill, w=w, r=r * k)
+    dk = _shade(col, 0.72)
+    R(-230, 70, 220, 92, (50, 46, 44))                                    # chassis rail
+    R(-220, 92, 40, 170, col, r=10)                                       # body tub
+    R(-220, 92, 40, 108, dk, w=0)
+    R(-200, 170, -40, 186, (90, 60, 40), w=5)                             # seat cushion
+    R(-214, 170, -186, 270, (90, 60, 40), w=5, r=8)                       # seat back
+    R(40, 92, 200, 150, col, r=12)                                        # bonnet
+    for j in range(3): R(80 + j * 36, 106, 90 + j * 36, 138, dk, w=0)
+    R(196, 96, 214, 160, BRASS, w=5, r=4)                                 # brass radiator
+    c.ell(x + d * 214 * k, floor - 176 * k, 16 * k, 16 * k, fill=(255, 236, 160), w=5)    # brass lamp
+    c.line([(x + d * 10 * k, floor - 170 * k), (x + d * 60 * k, floor - 250 * k)], fill=INK, w=8 * k)   # steering column
+    c.line([(x + d * 34 * k, floor - 256 * k), (x + d * 86 * k, floor - 244 * k)], fill=INK, w=10 * k)  # wheel
+    for wx in (-150, 150):
+        cx, cy, r = x + d * wx * k, floor - 64 * k, 64 * k
+        c.ell(cx, cy, r, r, fill=(40, 40, 46), w=6)
+        c.ell(cx, cy, r - 12 * k, r - 12 * k, fill=(214, 186, 130), w=4)
+        for j in range(6):
+            a = spin * 2 * math.pi + j * math.pi / 3
+            c.line([(cx, cy), (cx + (r - 14 * k) * math.cos(a), cy + (r - 14 * k) * math.sin(a))], fill=(120, 80, 50), w=5)
+        c.ell(cx, cy, 10 * k, 10 * k, fill=BRASS, w=4)
+    if smoke > 0:
+        for j in range(4):
+            u = (t * 1.2 + j / 4) % 1
+            r = (20 + 40 * u) * k * smoke
+            c.ell(x + d * (120 + 30 * math.sin(j * 2)) * k, floor - (170 + 220 * u) * k, r, r, fill=(150, 150, 156), w=4)
+    return floor - 186 * k, x - d * 150 * k, x - d * 80 * k
+
+def apple_tree(c, x, floor, s=1.0, t=0.0, apples=6, sway=True):
+    """Orchard apple tree on `floor` (straight trunk, round crown, red apples). Returns the crown centre (x, y)."""
+    k = s
+    c.rect(x - 26 * k, floor - 260 * k, x + 26 * k, floor, fill=(130, 86, 54), w=6)
+    c.rect(x - 26 * k, floor - 260 * k, x - 14 * k, floor, fill=(156, 108, 70), w=0)
+    sw = 4 * math.sin(t * 1.8) if sway else 0
+    cy = floor - 380 * k
+    for dx, dy, r in ((-90, 20, 110), (90, 20, 110), (0, -60, 130), (0, 40, 120)):
+        c.ell(x + dx * k + sw, cy + dy * k, r * k, r * k * 0.86, fill=(70, 150, 70), w=6)
+    for dx, dy, r in ((-50, -40, 60), (50, -80, 50)):
+        c.ell(x + dx * k + sw, cy + dy * k, r * k, r * k * 0.7, fill=(100, 180, 90), w=0)
+    for j in range(apples):
+        a = j * 2.4
+        ax, ay = x + math.cos(a) * 120 * k + sw, cy + math.sin(a) * 70 * k + 20 * k
+        c.ell(ax, ay, 18 * k, 18 * k, fill=(220, 50, 50), w=4)
+    return x, cy
+
+def apple(c, x, y, s=1.0, rotten=0.0):
+    """One apple centred on (x, y); rotten 0..1 turns it brown with spots."""
+    col = tuple(int(a + (b - a) * rotten) for a, b in zip((220, 50, 50), (130, 100, 50)))
+    c.ell(x, y, 22 * s, 20 * s, fill=col, w=4)
+    c.rect(x - 2 * s, y - 32 * s, x + 3 * s, y - 18 * s, fill=(90, 60, 40), w=0)
+    c.ell(x + 10 * s, y - 26 * s, 9 * s, 5 * s, fill=(90, 170, 70), w=3)
+    if rotten > 0.5:
+        for dx, dy in ((-8, 4), (8, -4), (2, 10)): c.ell(x + dx * s, y + dy * s, 4 * s, 4 * s, fill=(70, 50, 30), w=0)
+
+def well(c, x, floor, s=1.0, bucket=0.0):
+    """Stone well on `floor`: round stone wall, two posts, a little roof and a bucket on a rope (bucket 0..1 = up)."""
+    k = s
+    c.rect(x - 130 * k, floor - 140 * k, x + 130 * k, floor, fill=(160, 160, 166), w=6)
+    for j in range(3):
+        y = floor - 140 * k + (j + 1) * 35 * k
+        c.line([(x - 124 * k, y), (x + 124 * k, y)], fill=(120, 120, 126), w=4)
+        for i in range(4):
+            bx = x - 100 * k + i * 66 * k + (33 * k if j % 2 else 0)
+            if bx < x + 120 * k: c.line([(bx, y - 35 * k), (bx, y)], fill=(120, 120, 126), w=4)
+    c.rect(x - 140 * k, floor - 160 * k, x + 140 * k, floor - 140 * k, fill=(190, 190, 196), w=5)
+    for px_ in (x - 110 * k, x + 110 * k): c.rect(px_ - 12 * k, floor - 380 * k, px_ + 12 * k, floor - 160 * k, fill=(130, 86, 54), w=5)
+    c.poly([(x - 170 * k, floor - 370 * k), (x, floor - 470 * k), (x + 170 * k, floor - 370 * k)], fill=(170, 70, 60), w=6)
+    c.rect(x - 110 * k, floor - 330 * k, x + 110 * k, floor - 318 * k, fill=(110, 76, 50), w=4)
+    by = floor - 180 * k - 110 * k * bucket
+    c.line([(x, floor - 318 * k), (x, by - 30 * k)], fill=(200, 180, 140), w=4)
+    c.rect(x - 30 * k, by - 30 * k, x + 30 * k, by + 20 * k, fill=(140, 96, 60), w=5)
