@@ -1,0 +1,15 @@
+{
+  "name": "morrin_idle",
+  "size": [
+    36,
+    40
+  ],
+  "origin": [
+    17,
+    37
+  ],
+  "fps": 5,
+  "loop": true,
+  "outline": true,
+  "step_px": 0
+}
