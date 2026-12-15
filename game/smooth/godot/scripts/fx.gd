@@ -14,6 +14,21 @@ func sparks(at: Vector2, dir: float, heavy: bool) -> void:
 	items.append({"k": "ring", "p": at, "life": 0.0, "max": 0.18, "r": 46.0 if heavy else 30.0})
 
 
+func cut(at: Vector2, dir: float) -> void:
+	# a thin clean cut line across the enemy: composed, not flashy
+	items.append({"k": "cutline", "p": at, "life": 0.0, "max": 0.14, "d": dir})
+
+
+func clock(at: Vector2, big: bool) -> void:
+	# Morrin's signature: every hit stamps a ticking clock face; the finisher is a big one with gears
+	items.append({"k": "clock", "p": at, "life": 0.0, "max": 0.42 if big else 0.26, "r": 58.0 if big else 40.0, "big": big})
+	var n := 9 if big else 4
+	for i in range(n):
+		var a := randf_range(-PI * 0.95, -PI * 0.05)
+		items.append({"k": "gear", "p": at, "v": Vector2.from_angle(a) * randf_range(180, 520),
+			"life": 0.0, "max": randf_range(0.5, 0.8), "rot": randf() * TAU, "spin": randf_range(-16, 16), "s": randf_range(0.22, 0.4)})
+
+
 func burst(at: Vector2) -> void:
 	for i in range(14):
 		var a := randf_range(-PI, 0)
@@ -67,6 +82,37 @@ func _draw() -> void:
 				var p: Vector2 = it["p"]
 				var tail: Vector2 = p - it["v"] * 0.035
 				draw_line(tail, p, Color(1, 0.97, 0.8, 1.0 - u), 3.0 * (1.0 - u) + 1.0, true)
+			"cutline":
+				var cc: Vector2 = it["p"]
+				var fdir: float = it["d"]
+				var fu: float = minf(u * 4.0, 1.0)
+				var fa: float = 1.0 - pow(u, 1.6)
+				# thick white flash at the contact point
+				draw_circle(cc, 15.0 * (1.0 - u * 0.6), Color(1, 1, 1, fa))
+				draw_circle(cc, 24.0 * fu * (1.0 - u), Color(1, 1, 1, fa * 0.35))
+				# one long thin line through the enemy (slightly rising), like a clean cut
+				var dd := Vector2(fdir, -0.22).normalized()
+				var ln: float = 120.0 * fu
+				draw_line(cc - dd * ln * 0.55, cc + dd * ln, Color(1, 1, 1, fa), 3.5 * (1.0 - u) + 1.0, true)
+				draw_arc(cc, 20.0 + 26.0 * fu, 0, TAU, 32, Color(1.0, 0.85, 0.45, fa * 0.9), 1.6, true)
+				# a few short spikes
+				for sp in [-40.0, 40.0]:
+					var sd := Vector2.from_angle(deg_to_rad(sp - 90.0)).rotated(0.0)
+					draw_line(cc + sd * 12.0, cc + sd * (12.0 + 30.0 * fu), Color(1, 1, 1, fa), 2.2 * (1.0 - u) + 0.8, true)
+			"clock":
+				var cp: Vector2 = it["p"]
+				var r: float = it["r"] * (0.55 + 0.45 * (1.0 - pow(1.0 - minf(u * 2.5, 1.0), 3.0)))
+				var al: float = 1.0 - pow(u, 2.0)
+				var gold := Color(1.0, 0.85, 0.45, al)
+				draw_arc(cp, r, 0, TAU, 48, gold, 3.0, true)
+				draw_arc(cp, r * 0.82, 0, TAU, 48, Color(0.6, 0.88, 1, al * 0.6), 2.0, true)
+				for i in range(12):
+					var an := TAU * i / 12.0 - PI * 0.5
+					var d2 := Vector2.from_angle(an)
+					draw_line(cp + d2 * r * (0.82 if i % 3 == 0 else 0.9), cp + d2 * r, gold, 3.0 if i % 3 == 0 else 2.0, true)
+				var spin: float = u * (TAU * 1.5 if it["big"] else TAU * 0.75)
+				draw_line(cp, cp + Vector2.from_angle(spin - PI * 0.5) * r * 0.75, Color(1, 1, 1, al), 3.0, true)
+				draw_line(cp, cp + Vector2.from_angle(spin * 0.2 - PI * 0.5) * r * 0.5, gold, 4.0, true)
 			"ring":
 				draw_arc(it["p"], it["r"] * (0.4 + u), 0, TAU, 40, Color(0.6, 0.88, 1, 0.9 * (1.0 - u)), 4.0 * (1.0 - u) + 1.0, true)
 			"shard":

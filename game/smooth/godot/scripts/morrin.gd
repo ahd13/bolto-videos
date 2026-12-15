@@ -2,6 +2,7 @@ extends Node2D
 ## Cut-out Morrin: Node2D bones + smooth sprites, legs by 2-bone IK.
 
 signal struck(hit_index: int, tip: Vector2)
+signal started(hit_index: int)
 
 const L1 := 34.0          # thigh
 const L2 := 30.0          # shin (knee -> ankle)
@@ -21,6 +22,7 @@ var w_run := 0.0
 var t := 0.0
 var lunge := 0.0
 var lunge_v := 0.0
+var assist_dx := -1.0   # distance to the nearest enemy in front (set by main), used to close the gap
 
 # springs: [angle, velocity]
 var spr_state := {}
@@ -45,19 +47,79 @@ var atk_index := -1
 var atk_t := 0.0
 var atk_hit_done := false
 var smear: Node2D
+var buf_t := 0.0
+var combo_idle := 0.0
+const BUF := 0.22
+const COMBO_WINDOW := 0.55
 
-const ATTACKS := [
+const ATK_0 := [
+	# composed nail-fighter rhythm: almost no wind-up, one crisp horizontal arc, a short held
+	# extension, then a deliberate recovery. No stabs. Slashes alternate up / down.
+	# angles: 270 = arm level forward, lower = up, higher = down
 	# keys: [time, shoulder, elbow, blade, lean, dip]
-	{"keys": [[0.0, 20, 0, 0, 0.0, 0], [0.10, 160, -50, -10, -0.06, 2], [0.17, 318, 0, 0, 0.10, -1], [0.34, 330, 8, 0, 0.04, 0]],
-	 "swing": [0.10, 0.17], "hit": 0.14, "lunge": 90.0, "dur": 0.36},
-	{"keys": [[0.0, 330, 8, 0, 0.04, 0], [0.09, 356, -20, 10, 0.08, 2], [0.16, 205, 0, 0, -0.04, -1], [0.33, 196, -10, 0, 0.0, 0]],
-	 "swing": [0.09, 0.16], "hit": 0.13, "lunge": 90.0, "dur": 0.35},
-	{"keys": [[0.0, 196, -10, 0, 0.0, 0], [0.13, 285, -115, 100, -0.10, 3], [0.19, 270, 0, 0, 0.16, -2], [0.42, 272, 0, 0, 0.06, 0]],
-	 "swing": [0.13, 0.19], "hit": 0.17, "lunge": 300.0, "dur": 0.46},
-	# 3: down slash in the air (pogo)
-	{"keys": [[0.0, 300, 0, 0, 0.0, 0], [0.05, 290, -25, 0, -0.05, 0], [0.12, 412, 0, 0, 0.06, 0], [0.28, 402, 0, 0, 0.02, 0]],
-	 "swing": [0.05, 0.12], "hit": 0.08, "lunge": 0.0, "dur": 0.28},
+	# 1: quick straight cut forward
+	{"keys": [[0.0, 380, 0, 0, 0.0, 0], [0.04, 318, -30, 20, -0.04, 1], [0.08, 268, 0, 0, 0.07, 0], [0.30, 330, -4, 0, 0.02, 0]],
+	 "swing": [0.04, 0.08], "hit": 0.06, "lunge": 60.0, "dur": 0.30, "cancel": 0.22, "arc": true},
+	# 2: low-to-high rising cut (arm starts low behind, sweeps up through the target)
+	{"keys": [[0.0, 330, -4, 0, 0.02, 0], [0.05, 392, -10, 30, 0.0, 4], [0.10, 214, 0, 0, 0.09, -2], [0.32, 300, -4, 0, 0.02, 0]],
+	 "swing": [0.05, 0.10], "hit": 0.075, "lunge": 80.0, "dur": 0.32, "cancel": 0.24, "arc": true},
+	# 3: heavy overhead chop: rear back, then slam down hard
+	{"keys": [[0.0, 340, -4, 0, 0.02, 0], [0.10, 200, -35, 40, -0.12, -3], [0.16, 312, 0, 0, 0.15, 7], [0.48, 336, -4, 0, 0.03, 0]],
+	 "swing": [0.10, 0.16], "hit": 0.13, "lunge": 120.0, "dur": 0.48, "cancel": 0.48, "arc": true},
 ]
+
+# set 1: fencer, quick and precise: wrist flick, full umbrella twirl, long lunge
+const ATK_1 := [
+	{"keys": [[0.0, 380, 0, 0, 0.0, 0], [0.04, 322, -40, -55, -0.04, 1], [0.08, 280, -8, 35, 0.06, 0], [0.26, 332, -4, 0, 0.02, 0]],
+	 "swing": [0.04, 0.08], "hit": 0.06, "lunge": 90.0, "dur": 0.26, "cancel": 0.18, "arc": true},
+	{"keys": [[0.0, 332, -4, 0, 0.02, 0], [0.03, 300, -20, 0, -0.02, 1], [0.12, 272, 0, -400, 0.07, 0], [0.30, 330, -4, 0, 0.02, 0]],
+	 "swing": [0.03, 0.12], "hit": 0.09, "lunge": 100.0, "dur": 0.30, "cancel": 0.22, "arc": true},
+	{"keys": [[0.0, 330, -4, 0, 0.02, 0], [0.07, 345, -50, 20, -0.10, 3], [0.12, 266, 0, -10, 0.20, -2], [0.40, 330, -4, 0, 0.03, 0]],
+	 "swing": [0.07, 0.12], "hit": 0.10, "lunge": 340.0, "dur": 0.40, "cancel": 0.40, "arc": true},
+]
+
+# set 2: heavy, whole-body: overhead slam, backhand sweep, open-umbrella bash
+const ATK_2 := [
+	{"keys": [[0.0, 380, 0, 0, 0.0, 0], [0.09, 195, -35, 30, -0.14, -4], [0.15, 318, 0, 0, 0.16, 8], [0.42, 338, -4, 0, 0.03, 0]],
+	 "swing": [0.09, 0.15], "hit": 0.12, "lunge": 130.0, "dur": 0.42, "cancel": 0.34, "arc": true},
+	{"keys": [[0.0, 338, -4, 0, 0.03, 0], [0.08, 372, -20, 40, -0.12, 4], [0.14, 245, 0, -20, 0.14, -3], [0.40, 334, -4, 0, 0.03, 0]],
+	 "swing": [0.08, 0.14], "hit": 0.11, "lunge": 130.0, "dur": 0.40, "cancel": 0.32, "arc": true},
+	{"keys": [[0.0, 334, -4, 0, 0.03, 0], [0.10, 350, -60, 20, -0.14, 5], [0.17, 264, 0, 0, 0.22, -2], [0.52, 338, -4, 0, 0.03, 0]],
+	 "swing": [0.10, 0.17], "hit": 0.14, "lunge": 230.0, "dur": 0.52, "cancel": 0.52, "arc": true},
+]
+
+# set 3: martial arts mix: double jab, backfist, rising kick-style finisher
+const ATK_3 := [
+	{"keys": [[0.0, 380, 0, 0, 0.0, 0], [0.03, 300, -45, 10, -0.03, 1], [0.065, 270, 0, 0, 0.08, 0], [0.18, 300, -10, 0, 0.02, 0]],
+	 "swing": [0.03, 0.065], "hit": 0.05, "lunge": 70.0, "dur": 0.18, "cancel": 0.11, "arc": true},
+	{"keys": [[0.0, 300, -10, 0, 0.02, 0], [0.03, 292, -40, 10, -0.03, 1], [0.065, 262, 0, 0, 0.09, 0], [0.18, 300, -10, 0, 0.02, 0]],
+	 "swing": [0.03, 0.065], "hit": 0.05, "lunge": 70.0, "dur": 0.18, "cancel": 0.11, "arc": true},
+	{"keys": [[0.0, 300, -10, 0, 0.02, 0], [0.08, 405, -10, 40, -0.10, 6], [0.14, 205, 0, -30, 0.16, -3], [0.46, 330, -4, 0, 0.03, 0]],
+	 "swing": [0.08, 0.14], "hit": 0.11, "lunge": 170.0, "dur": 0.46, "cancel": 0.46, "arc": true},
+]
+
+const ATK_SETS := [ATK_0, ATK_1, ATK_2, ATK_3]
+const ATK_DOWN := [
+	# 4: down slash in the air (pogo)
+	{"keys": [[0.0, 300, 0, 0, 0.0, 0], [0.05, 290, -25, 0, -0.04, 0], [0.10, 412, 0, 0, 0.04, 0], [0.26, 402, 0, 0, 0.02, 0]],
+	 "swing": [0.05, 0.10], "hit": 0.075, "lunge": 0.0, "dur": 0.26, "cancel": 0.26}
+]
+var ATTACKS: Array = []
+
+
+func _init() -> void:
+	for a0 in OS.get_cmdline_user_args():
+		if a0.begins_with("--turn="):
+			turn_mode = int(a0.substr(7))
+		if a0.begins_with("--um="):
+			um_mode = int(a0.substr(5))
+		if a0.begins_with("--stop="):
+			stop_mode = int(a0.substr(7))
+	var mv := 2
+	for ar in OS.get_cmdline_user_args():
+		if ar.begins_with("--mv="):
+			mv = int(ar.substr(5))
+	ATTACKS = ATK_SETS[mv] + ATK_DOWN
 
 
 func _ready() -> void:
@@ -111,6 +173,7 @@ func bone(name: String, parent: Node2D, pos: Vector2, part: String = "", z: int 
 
 func _build() -> void:
 	var rig := bone("rig", self, Vector2.ZERO)
+	rig.scale = Vector2(0.64, 0.64)   # shorter, more compact hero
 	var hip := bone("hip", rig, Vector2(0, -68))
 	# legs (far behind, near in front, both under the cloak)
 	var tf := bone("thigh_f", hip, Vector2(-4, 0), "thigh_f", 10)
@@ -120,14 +183,17 @@ func _build() -> void:
 	var sn := bone("shin_n", tn, Vector2(0, L1), "shin_n", 13)
 	bone("boot_n", sn, Vector2(0, L2), "boot_n", 14)
 	var spine := bone("spine", hip, Vector2.ZERO)
-	var neck := bone("neck", spine, Vector2(0, -50), "torso45", 16)
-	bone("cape", neck, Vector2(-12, 8), "cape", 9)
-	var skirt := bone("skirt", spine, Vector2(0, 0), "skirt45", 17)
-	bone("watch", skirt, Vector2(20, 1), "watch", 18)
+	var neck := bone("neck", spine, Vector2(0, -50), "coat_torso", 16)
+	bone("cape", neck, Vector2(-12, 8), "", 9)
+	var skirt := bone("skirt", spine, Vector2(0, 0), "coat_skirt", 17)
+	bone("watch", skirt, Vector2(20, 1), "", 18)
 	var head := bone("head", neck, Vector2(1, 2), "head45", 20)
+	bone("bangs", head, Vector2(3, -46), "bangs", 21)
+	var hf := bone("headf", head, Vector2.ZERO, "head_front", 20)
+	hf.visible = false
 	var p1 := bone("pony1", head, Vector2(-27, -33), "pony1", 19)
 	bone("pony2", p1, Vector2(0, 23), "pony2", 19)
-	bone("collar", neck, Vector2(0, 0), "collar45", 21)
+	bone("collar", neck, Vector2(0, 0), "coat_collar", 21)
 	# eye glow
 	var g := Sprite2D.new()
 	g.texture = tex["glow"]
@@ -144,32 +210,147 @@ func _build() -> void:
 	# arm + clock-hand blade (only out while attacking)
 	var sh := bone("shoulder", neck, Vector2(3, 11), "upper", 24)
 	var fo := bone("fore", sh, Vector2(0, 21), "fore", 25)
-	bone("blade", fo, Vector2(0, 19), "umbrella", 23)
+	var bl := bone("blade", fo, Vector2(0, 19), "umbrella", 23)
+	# hidden sword-cane: a slim steel blade slides out of the umbrella shaft during attacks
+	var edge := Polygon2D.new()
+	edge.name = "edge"
+	edge.polygon = PackedVector2Array([Vector2(-3.2, 60), Vector2(3.2, 60), Vector2(2.4, 86), Vector2(0, 94), Vector2(-2.4, 86)])
+	edge.color = Color(0.07, 0.07, 0.11)
+	edge.z_as_relative = false
+	edge.z_index = 22
+	bl.add_child(edge)
+	var steel := Polygon2D.new()
+	steel.name = "steel"
+	steel.polygon = PackedVector2Array([Vector2(-1.6, 62), Vector2(1.6, 62), Vector2(1.0, 84), Vector2(0, 91), Vector2(-1.0, 84)])
+	steel.color = Color(0.93, 0.95, 1.0)
+	steel.z_as_relative = false
+	steel.z_index = 22
+	bl.add_child(steel)
+	# scabbard for the umbrella: leather sheath on the belt, grip + crook poking out at the front hip
+	var sheath := Node2D.new()
+	sheath.name = "sheath"
+	sheath.position = Vector2(15, -5)
+	sheath.rotation = 0.81
+	spine.add_child(sheath)
+	bones["sheath"] = sheath
+	var grip := Node2D.new()
+	grip.name = "grip"
+	sheath.add_child(grip)
+	bones["grip"] = grip
+	var dark := Color(0.05, 0.04, 0.09)
+	var purple := Color(0.30, 0.15, 0.46)
+	var fold := Color(0.20, 0.09, 0.32)
+	# the whole umbrella rests here: furled canopy (clearly umbrella), crook handle, held by two leather loops
+	var parts := [
+		[sheath, [Vector2(-6.6, 3), Vector2(6.6, 3), Vector2(5.6, 40), Vector2(0, 58), Vector2(-5.6, 40)], dark, 19],       # outline
+		[sheath, [Vector2(-5.2, 4), Vector2(5.2, 4), Vector2(4.4, 40), Vector2(0, 55), Vector2(-4.4, 40)], purple, 19],     # furled canopy
+		[sheath, [Vector2(-5.2, 4), Vector2(-2.0, 4), Vector2(-1.4, 40), Vector2(0, 55), Vector2(-4.4, 40)], fold, 19],     # fold shadow
+		[sheath, [Vector2(0.8, 6), Vector2(2.0, 6), Vector2(1.8, 40), Vector2(0.9, 50)], Color(0.45, 0.28, 0.62), 19],      # fold highlight
+		[sheath, [Vector2(-6.0, 22), Vector2(6.0, 22), Vector2(5.8, 26), Vector2(-5.8, 26)], Color(0.85, 0.68, 0.3), 19],  # gold tie
+		[sheath, [Vector2(-1.4, 55), Vector2(1.4, 55), Vector2(1.0, 66), Vector2(-1.0, 66)], Color(0.85, 0.68, 0.3), 19],  # ferrule tip
+		[sheath, [Vector2(-7.4, 9), Vector2(7.4, 9), Vector2(7.4, 14), Vector2(-7.4, 14)], Color(0.1, 0.09, 0.13), 20],    # leather loop 1
+		[sheath, [Vector2(-7.4, 33), Vector2(7.4, 33), Vector2(7.4, 38), Vector2(-7.4, 38)], Color(0.1, 0.09, 0.13), 20],  # leather loop 2
+		[grip, [Vector2(-2.4, -12), Vector2(2.4, -12), Vector2(2.8, 4), Vector2(-2.8, 4)], Color(0.16, 0.09, 0.07), 19],   # handle shaft
+		[grip, [Vector2(-3.4, 0), Vector2(3.4, 0), Vector2(3.4, 3.5), Vector2(-3.4, 3.5)], Color(0.85, 0.68, 0.3), 19],    # gold ring
+	]
+	for pt in parts:
+		var pg := Polygon2D.new()
+		pg.polygon = PackedVector2Array(pt[1])
+		pg.color = pt[2]
+		pg.z_as_relative = false
+		pg.z_index = pt[3]
+		pt[0].add_child(pg)
+	# the curved crook of the handle (an umbrella's unmistakable J)
+	var crook := Line2D.new()
+	var cp := PackedVector2Array()
+	for i in range(0, 11):
+		var ang: float = PI * 0.0 + float(i) / 10.0 * PI * 1.15
+		cp.append(Vector2(-6.0 + 6.0 * cos(PI - ang) * -1.0 * -1.0, -12.0 - 6.0 * sin(ang)))
+	crook.points = cp
+	crook.width = 4.6
+	crook.default_color = Color(0.16, 0.09, 0.07)
+	crook.z_as_relative = false
+	crook.z_index = 19
+	crook.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	crook.end_cap_mode = Line2D.LINE_CAP_ROUND
+	grip.add_child(crook)
 	sh.visible = false
 	smear = preload("res://scripts/smear.gd").new()
 	smear.z_as_relative = false
 	smear.z_index = 30
 	rig.add_child(smear)
-	for k in ["cape", "skirt", "pony1", "pony2", "watch", "lean"]:
+	for k in ["cape", "skirt", "pony1", "pony2", "watch", "lean", "bangs", "ik"]:
 		spr_state[k] = [0.0, 0.0]
 
 
 func attack() -> void:
 	if attacking:
+		buf_t = BUF
 		return
+	_start_attack()
+
+
+func _start_attack() -> void:
 	atk_index = (atk_index + 1) % 3 if atk_index < 3 else 0
+	buf_t = 0.0
+	combo_idle = 0.0
 	attacking = true
 	atk_t = 0.0
 	atk_hit_done = false
 	var a: Dictionary = ATTACKS[atk_index]
 	get_parent().sfx("swing_heavy" if atk_index == 2 else "swing", -4.0, [1.0, 1.15, 0.85][atk_index])
 	smear.start(atk_index, a)
+	started.emit(atk_index)
+
+
+var jumps_left := 1
+var jump_pre := 0.0
+var jump_buf := 0.0
+var launching := false
+var flip_t := 0.0
+var prev_facing := 1
+var stop_mode := 0
+var turn_mode := 3
+var turn_dip := 0.0
+var drawn_t := 0.0
+var um_mode := 0
+var stop_t := 9.0
+var prev_wt := 0.0
+var idle_w := 1.0
+var turn_k := 1.0
+var air_s := 0.0   # smoothed vertical speed, -1 falling .. 1 rising
+
+
+func jump_release() -> void:
+	# let go early = short hop (variable jump height)
+	if airborne and vy < -220.0:
+		vy *= 0.45
 
 
 func jump() -> void:
 	if airborne:
+		if jumps_left <= 0 or hurt_t > 0.0:
+			if position.y > ground_y - 90.0 and vy > 0.0:
+				jump_buf = 0.12      # pressed just before landing: jump the moment he lands
+			return
+		# double jump: a lighter second push with a little ring of light under the feet
+		jumps_left -= 1
+		flip_t = 0.42
+		vy = -520.0
+		attacking = false
+		buf_t = 0.0
+		var par = get_parent()
+		if par.get("fx") != null:
+			par.fx.items.append({"k": "ring", "p": global_position + Vector2(0, -4), "life": 0.0, "max": 0.22, "r": 34.0})
+		if par.has_method("sfx"):
+			par.sfx("jump", -8.0, 1.25)
+		return
+	if not launching:
+		if jump_pre <= 0.0:
+			jump_pre = 0.05     # crouch first, then launch
 		return
 	airborne = true
+	jumps_left = 1
 	vy = -660.0
 	air_vx = walk_speed * w_walk * facing
 	if get_parent().has_method("sfx"):
@@ -179,6 +360,9 @@ func jump() -> void:
 func dash(dir: int) -> void:
 	if dash_t > 0.0:
 		return
+	if attacking and atk_t > ATTACKS[atk_index]["swing"][1]:
+		attacking = false   # dash cancels swing recovery
+		buf_t = 0.0
 	dash_t = 0.2
 	dash_dir = dir
 	facing = dir
@@ -225,7 +409,7 @@ func attack_down() -> void:
 
 
 func bounce() -> void:
-	vy = -640.0
+	vy = -500.0
 	airborne = true
 
 
@@ -413,10 +597,17 @@ func _process(dt: float) -> void:
 	if ground_y == 0.0:
 		ground_y = position.y
 	walking = absf(target_vx) > 1.0 and not airborne and dash_t <= 0.0 and hurt_t <= 0.0
-	var w_target: float = (0.75 if attacking else 1.0) if walking else 0.0
+	var w_target: float = (0.0 if (attacking and not airborne) else 1.0) if walking else 0.0
 	inv_t = maxf(0.0, inv_t - dt)
 	hurt_t = maxf(0.0, hurt_t - dt)
 	land_t = maxf(0.0, land_t - dt)
+	jump_buf = maxf(0.0, jump_buf - dt)
+	if jump_pre > 0.0:
+		jump_pre -= dt
+		if jump_pre <= 0.0:
+			launching = true
+			jump()
+			launching = false
 	if dash_t > 0.0:
 		dash_t -= dt
 		position.x += dash_dir * 880.0 * dt
@@ -424,9 +615,9 @@ func _process(dt: float) -> void:
 		position.x += kb_v * dt
 		kb_v = move_toward(kb_v, 0.0, 1400.0 * dt)
 	if airborne:
-		vy += 1750.0 * dt
+		vy += (1750.0 if vy < 0.0 else 2350.0) * dt   # heavier fall: snappy, readable arc
 		if attacking and vy > 0.0:
-			vy = minf(vy, 170.0)   # a short hang while swinging in the air
+			vy = minf(vy, 210.0)   # a short hang while swinging in the air
 		position.y += vy * dt
 		if absf(target_vx) > 1.0 and hurt_t <= 0.0:
 			air_vx = move_toward(air_vx, signf(target_vx) * 300.0, 1600.0 * dt)
@@ -435,11 +626,22 @@ func _process(dt: float) -> void:
 			position.y = ground_y
 			airborne = false
 			land_t = 0.14
+			jumps_left = 1
 			vy = 0.0
+			if jump_buf > 0.0:
+				jump_buf = 0.0
+				jump()
 	tuck = move_toward(tuck, 1.0 if airborne else 0.0, dt * 9.0)
 	# blink while invulnerable after a hit
 	modulate = Color(1, 0.55, 0.55) if hurt_t > 0.2 else (Color(1, 1, 1, 0.45 if int(inv_t * 16.0) % 2 == 0 else 1.0) if inv_t > 0.25 and hurt_t <= 0.0 else Color.WHITE)
-	w_walk = move_toward(w_walk, w_target, dt * 6.0)  # snappy start/stop
+	if w_target < 0.5 and prev_wt >= 0.5 and w_walk > 0.6:
+		stop_t = 0.0
+		if stop_mode == 2 and get_parent() and get_parent().get("fx"):
+			get_parent().fx.dust(global_position + Vector2(-facing * 10.0, 0.0), 6, 0.9)
+	prev_wt = w_target
+	stop_t += dt
+	var stop_rate: float = [3.4, 5.0, 9.0, 2.4][stop_mode]
+	w_walk = move_toward(w_walk, w_target, dt * (6.0 if w_target > w_walk else stop_rate))
 	walk_phase = fposmod(walk_phase + dt / WALK_PERIOD * w_walk, 1.0)
 	vel_x = 0.0
 	var step: float = walk_speed * w_walk * dt
@@ -448,6 +650,23 @@ func _process(dt: float) -> void:
 	lunge_v = move_toward(lunge_v, 0.0, 1800.0 * dt)
 	if absf(target_vx) > 1.0 and not attacking and dash_t <= 0.0 and hurt_t <= 0.0:
 		facing = 1 if target_vx > 0 else -1
+	if facing != prev_facing:
+		prev_facing = facing
+		walk_phase = fposmod(walk_phase + 0.5, 1.0)   # mirrored feet swap roles so they stay where they were
+		turn_k = -1.0     # keeps the old look for one frame, then rotates through side-on to the new side
+		if turn_mode > 0:
+			# hair, coat and watch keep their world position through the flip, then swing across (no mirror pop)
+			for k in ["pony1", "pony2", "bangs", "cape", "skirt", "watch"]:
+				spr_state[k][0] = -spr_state[k][0]
+				spr_state[k][1] = -spr_state[k][1] + (6.0 if k != "skirt" else 3.0) + (4.0 if turn_mode == 6 else 0.0)
+			spr_state["lean"][1] -= 3.0
+			turn_dip = 1.0
+			if (turn_mode != 2 and turn_mode < 4 or turn_mode == 6) and get_parent() and get_parent().get("fx"):
+				get_parent().fx.dust(global_position + Vector2(-facing * 6.0, 0.0), 5, 0.8)
+		if turn_mode == 1:
+			turn_k = 1.0
+	turn_dip = move_toward(turn_dip, 0.0, dt / 0.22)
+	turn_k = move_toward(turn_k, 1.0, dt / [0.16, 0.16, 0.12, 0.15, 0.10, 0.13, 0.19][turn_mode])
 	scale.x = facing
 	var spd: float = absf(vel_x)
 	w_run = w_walk
@@ -458,6 +677,10 @@ func _process(dt: float) -> void:
 	var hip_h := 0.0
 	# lean is a spring: tips in when he starts, rocks back (skid) when he stops
 	var lean_t: float = RUN_LEAN * w_walk + (0.32 if dash_t > 0.0 else 0.0) - (0.35 if hurt_t > 0.0 else 0.0) + (0.08 if airborne and vy < 0.0 else 0.0)
+	if stop_mode == 2 and stop_t < 0.28 and w_target < 0.5:
+		lean_t -= 0.16 * sin(PI * stop_t / 0.28)          # skid: rock back, planted
+	elif stop_mode == 3 and stop_t < 0.4 and w_target < 0.5:
+		lean_t += 0.10 * sin(PI * stop_t / 0.4)           # glide: momentum carries him forward a little
 	var lean: float = spring("lean", lean_t, 140.0, 16.0, dt)
 	# attack pose, blended in and out so the arm never pops
 	var pose: Array = [20.0, 0.0, 0.0, 0.0, 0.0]
@@ -465,15 +688,31 @@ func _process(dt: float) -> void:
 		atk_t += dt
 		var a: Dictionary = ATTACKS[atk_index]
 		last_pose = sample_keys(a["keys"], atk_t)
-		atk_blend = move_toward(atk_blend, 1.0, dt / 0.05)
+		atk_blend = move_toward(atk_blend, 1.0, dt / 0.03)
 		if not atk_hit_done and atk_t >= a["swing"][0]:
 			lunge_v = a["lunge"]
+			if assist_dx > 0.0 and atk_index != 3:
+				# step in so the blade really lands: stop about 62 px from the target
+				lunge_v = clampf(sqrt(2.0 * 1800.0 * maxf(assist_dx - 62.0, 0.0)), a["lunge"], 720.0)
 			atk_hit_done = true
+			# cloth follows the body a beat late, the heavy way
+			spr_state["skirt"][1] += 3.5 * (1.5 if atk_index == 2 else 1.0)
+			spr_state["cape"][1] += 3.0
+			spr_state["bangs"][1] += 3.0
+			var par = get_parent()
+			if par.get("fx") != null and not airborne:
+				par.fx.dust(global_position + Vector2(-facing * 8.0, 0.0), 3, 0.5)
 			_check_hit(a)
-		if atk_t >= a["dur"]:
+		if buf_t > 0.0 and atk_index < 3 and atk_t >= a["cancel"] and hurt_t <= 0.0:
+			_start_attack()
+		elif atk_t >= a["dur"]:
 			attacking = false
 	else:
-		atk_blend = move_toward(atk_blend, 0.0, dt / 0.18)
+		buf_t = maxf(0.0, buf_t - dt)
+		combo_idle += dt
+		if combo_idle > COMBO_WINDOW and atk_index >= 0 and atk_index < 3:
+			atk_index = -1
+		atk_blend = move_toward(atk_blend, 0.0, dt / 0.10)
 		# settle the arm back toward rest while it fades
 		last_pose[0] = lerpf(last_pose[0], 380.0 if last_pose[0] > 200.0 else 20.0, 1.0 - pow(0.001, dt))
 		last_pose[1] = lerpf(last_pose[1], 0.0, 1.0 - pow(0.001, dt))
@@ -484,14 +723,48 @@ func _process(dt: float) -> void:
 	var shoulder_ang: float = pose[0]
 	var elbow: float = pose[1]
 	var blade_rel: float = pose[2]
+	# free arm while moving: swings against the legs, so the body never looks like a sliding picture
+	var arm_k: float = 1.0 - e
+	var arm_sw: float = -sin(TAU * walk_phase + 0.5)
+	shoulder_ang += arm_k * (30.0 * arm_sw * w_run + 12.0 * arm_sw * w_walk * (1.0 - w_run) + 0.0 * sin(t * 1.7) * (1.0 - w_walk))
+	elbow += arm_k * (-14.0 - 22.0 * maxf(arm_sw, 0.0)) * w_walk
+	blade_rel += arm_k * (6.0 * arm_sw * w_walk)
+	# standing presence: umbrella planted in front like a cane, both feet set, chin up, slow breath
+	idle_w = move_toward(idle_w, 1.0 if w_target < 0.5 else 0.0, dt / (0.22 if w_target < 0.5 else 0.12))
+	var idle_k: float = 0.0   # no special stop pose: the arm just stops swinging and stays as it is
+	var t_sh := 352.0
+	var t_el := -16.0
+	var t_bl := 12.0
+	if um_mode == 1:
+		idle_k = clampf(spring("ik", 1.0 if w_target < 0.5 else 0.0, 150.0, 10.0, dt), 0.0, 1.08) * arm_k   # springy: settles with a small overshoot
+	elif um_mode == 2:
+		t_sh = 374.0; t_el = -8.0; t_bl = -8.0     # hangs relaxed at the side
+	elif um_mode == 3:
+		t_sh = 338.0; t_el = -30.0; t_bl = -22.0   # carried diagonally across the hip
+	shoulder_ang = lerpf(shoulder_ang, t_sh, idle_k)
+	elbow = lerpf(elbow, t_el, idle_k)
+	blade_rel = lerpf(blade_rel, t_bl, idle_k)
+	if stop_mode == 1 and stop_t > 0.12 and stop_t < 0.4 and w_target < 0.5:
+		# cane tap: the umbrella tip lifts a hair and plants on the ground
+		blade_rel += 14.0 * sin(PI * (stop_t - 0.12) / 0.28) * -1.0
 	lean += pose[3] * e
 	var dip: float = pose[4] * e
-	bones["shoulder"].visible = atk_blend > 0.01
-	bones["shoulder"].modulate.a = clampf(atk_blend * 1.6, 0.0, 1.0)
+	bones["shoulder"].visible = true
+	if attacking:
+		drawn_t = 2.6
+	else:
+		drawn_t = maxf(0.0, drawn_t - dt)
+	var drawn: bool = true   # sheath idea dropped: umbrella always in hand
+	bones["blade"].get_child(0).visible = drawn       # umbrella in hand only while fighting
+	bones["sheath"].visible = false
+	var ext: float = clampf(atk_blend * 1.5, 0.0, 1.0)
+	for nm in ["edge", "steel"]:
+		bones["blade"].get_node(nm).visible = ext > 0.05 and atk_index != 3
+	bones["shoulder"].modulate.a = 1.0
 	var hip: Node2D = bones["hip"]
 	hip.position = Vector2(0, -hip_h + dip)
 	bones["spine"].rotation = lean
-	bones["head"].rotation = -0.45 * lean
+	bones["head"].rotation = -0.45 * lean - 0.05 * (1.0 - w_walk) * (1.0 - e)
 	# legs: human walk from gait angle curves (FK), feet locked to the ground
 	var wide: float = e * (1.0 - w_walk)
 	var stance_x := [lerpf(-6.0, -13.0, wide), lerpf(7.0, 13.0, wide)]
@@ -511,7 +784,12 @@ func _process(dt: float) -> void:
 	var st2: float = RUN_STANCE * 2.0
 	# one smooth wave per step: lowest mid-stance, highest mid-flight
 	var hh: float = RUN_H - 1.8 * cos(TAU * (q - st2 * 0.5))
-	hip.position = Vector2(0, -lerpf(low, hh, w_walk) + dip)
+	var sdip: float = 0.0
+	if stop_mode == 1 and stop_t < 0.45 and w_target < 0.5:
+		sdip = 4.5 * sin(PI * minf(stop_t / 0.45, 1.0)) # settle: weight sinks into the feet, then rises
+	elif stop_mode == 2 and stop_t < 0.3 and w_target < 0.5:
+		sdip = 3.0 * sin(PI * stop_t / 0.3)
+	hip.position = Vector2(0, -lerpf(low, hh, w_walk) + dip + sdip + 5.0 * sin(PI * (1.0 - turn_dip)) * (1.0 if turn_dip > 0.0 else 0.0) * (1.0 if (turn_mode == 3 or turn_mode == 6) else 0.5))
 	for i in range(2):
 		var key := "f" if i == 0 else "n"
 		var L: Dictionary = legs[i]
@@ -538,32 +816,111 @@ func _process(dt: float) -> void:
 		leg_stance[i] = stance
 		solve_leg(bones["thigh_" + key], bones["shin_" + key], bones["boot_" + key], hp, ank, L["fa"], 0.0)
 		bones["thigh_" + key].position = Vector2(-7.0, FAR_DY) if i == 0 else Vector2(9.0, 0.0)
-	# air pose: knees tucked; landing squash
+	# air pose driven by vertical speed: stretch on the way up, tuck at the top, reach down when falling
+	air_s = lerpf(air_s, clampf(-vy / 660.0, -1.0, 1.0) if airborne else 0.0, 1.0 - pow(0.0005, dt))
 	if tuck > 0.001:
 		var e2: float = ease_io(tuck)
-		hip.position.y = lerpf(hip.position.y, -66.0, e2)
-		for pair in [["f", -1.0, 1.7], ["n", -0.35, 1.0]]:
+		var rise: float = clampf(air_s, 0.0, 1.0)
+		var fall: float = clampf(-air_s, 0.0, 1.0)
+		var apex: float = 1.0 - absf(air_s)
+		# near leg: knee drives up, then drops and reaches for the ground
+		var n_th: float = -0.35 - 0.75 * rise * 0.8 - 0.45 * apex - 0.05 * fall
+		var n_sh: float = 0.9 + 0.7 * apex + 0.4 * rise - 0.55 * fall
+		# far leg: trails behind and bent while rising, swings under when falling
+		var f_th: float = 0.35 * rise + 0.1 * apex - 0.25 * fall
+		var f_sh: float = 1.3 * rise + 1.0 * apex + 0.45 * fall
+		var kair: float = 1.0 - pow(0.00002, dt)
+		for pair in [["n", n_th, n_sh], ["f", f_th, f_sh]]:
 			var th: Node2D = bones["thigh_" + pair[0]]
 			var sh2: Node2D = bones["shin_" + pair[0]]
-			th.rotation = lerp_angle(th.rotation, pair[1], e2)
-			sh2.rotation = lerp_angle(sh2.rotation, pair[2], e2)
-			bones["boot_" + pair[0]].rotation = lerp_angle(bones["boot_" + pair[0]].rotation, 0.35, e2)
+			th.rotation = lerp_angle(th.rotation, lerp_angle(th.rotation, pair[1], e2), kair)
+			sh2.rotation = lerp_angle(sh2.rotation, lerp_angle(sh2.rotation, pair[2], e2), kair)
+			bones["boot_" + pair[0]].rotation = lerp_angle(bones["boot_" + pair[0]].rotation, 0.5 + 0.5 * rise - 0.4 * fall, kair * e2)
+		hip.position.y = lerpf(hip.position.y, -66.0 + 2.0 * rise - 3.0 * fall, e2)
+	# takeoff crouch (anticipation): sink and compress before the launch
+	if jump_pre > 0.0:
+		var cu: float = 1.0 - jump_pre / 0.05
+		hip.position.y += 11.0 * sin(cu * PI * 0.5)
+		for k in ["thigh_n", "thigh_f"]:
+			bones[k].rotation -= 0.5 * cu
+		for k in ["shin_n", "shin_f"]:
+			bones[k].rotation += 0.9 * cu
+		bones["neck"].scale.y = 1.0 - 0.05 * cu
 	if land_t > 0.0:
-		hip.position.y += sin(land_t / 0.14 * PI) * 7.0
+		hip.position.y += sin(land_t / 0.14 * PI) * 12.0
+		for k in ["thigh_n", "thigh_f"]:
+			bones[k].rotation -= 0.35 * sin(land_t / 0.14 * PI)
+		for k in ["shin_n", "shin_f"]:
+			bones[k].rotation += 0.7 * sin(land_t / 0.14 * PI)
 	# secondary motion (springs; cloth hangs back and down, never flies out)
 	var bob: float = -cos(TAU * 2.0 * walk_phase) * w_run
 	var cape_ang: float = spring("cape", 0.04 + 0.08 * w_run + 0.01 * bob + 0.03 * breathe * (1.0 - w_run), 90.0, 11.0, dt)
 	bones["cape"].rotation = cape_ang
-	bones["skirt"].rotation = spring("skirt", 0.08 * w_run + 0.012 * sin(TAU * 2.0 * walk_phase) * w_run, 90.0, 14.0, dt)
-	var sk_len: float = 1.22
+	var stride: float = sin(TAU * walk_phase + 0.5)
+	bones["skirt"].rotation = spring("skirt", 0.07 * w_run + 0.10 * stride * w_run, 160.0, 13.0, dt)
+	bones["neck"].rotation = -0.035 * stride * w_run
+	bones["bangs"].rotation = spring("bangs", 0.05 + 0.10 * w_run - 0.5 * lean + 0.05 * bob - 0.00015 * (lunge_v if attacking else 0.0), 120.0, 9.0, dt)
+	var sk_len: float = 1.14
 	var hb: float = 0.0
-	bones["skirt"].scale = Vector2(1.0 + 0.04 * w_run - 0.02 * hb, sk_len * (1.0 + 0.03 * hb))
-	bones["neck"].scale = Vector2(1.0 - 0.012 * hb, 1.0 + 0.018 * hb)
+	bones["skirt"].scale = Vector2(1.0 + 0.04 * w_run + 0.05 * absf(stride) * w_run - 0.02 * hb, sk_len * (1.0 + 0.03 * hb))
+	var ss: float = air_s * tuck
+	bones["skirt"].scale = Vector2(bones["skirt"].scale.x * (1.0 + 0.22 * maxf(-ss, 0.0) - 0.08 * maxf(ss, 0.0)), bones["skirt"].scale.y * (1.0 - 0.16 * maxf(-ss, 0.0) + 0.10 * maxf(ss, 0.0)))
+	bones["skirt"].rotation += 0.0
+	bones["neck"].scale = Vector2(1.0 - 0.012 * hb, (1.0 + 0.018 * hb) * (1.0 + 0.05 * maxf(ss, 0.0)) if jump_pre <= 0.0 else bones["neck"].scale.y)
+	# double-jump somersault around the body centre
+	if flip_t > 0.0:
+		flip_t = maxf(0.0, flip_t - dt)
+		var uu: float = 1.0 - flip_t / 0.42
+		var ang: float = TAU * ease_io(uu)
+		bones["rig"].rotation = ang
+		bones["rig"].position = Vector2(0, -62) - Vector2(0, -62).rotated(ang)
+	else:
+		bones["rig"].rotation = 0.0
+		bones["rig"].position = Vector2.ZERO
+	# spin finisher: the whole body turns around once during the swing
+	var sx := 0.64
+	if false:
+		var sa: Dictionary = ATTACKS[2]
+		var sp: float = clampf((atk_t - 0.05) / (sa["swing"][1] - 0.05 + 0.05), 0.0, 1.0)
+		sx = 0.64 * cos(TAU * sp)
+	# turn: never thin like paper - only a soft squeeze (to 78%) with the sign flip hidden inside it, plus a small crouch
+	# body flips a little after the head: the head turns first, then the shoulders follow (reads as a real turn, not a mirror)
+	var sq: float = [0.30, 0.0, 0.50, 0.30, 0.34, 0.20, 0.0][turn_mode]
+	if turn_mode == 6:
+		# smooth bell squeeze (no sharp V), sign flip at the narrowest point, head leads, body follows
+		var bell: float = cos(turn_k * PI * 0.5)
+		sx *= (1.0 if turn_k >= 0.0 else -1.0) * (1.0 - 0.42 * bell * bell)
+	else:
+		sx *= (1.0 if turn_k >= 0.15 else -1.0) * (1.0 - sq * (1.0 - absf(turn_k)))
+	bones["head"].scale.x = -1.0 if (turn_k >= -0.55 and turn_k < 0.15 and turn_mode != 1 and turn_mode != 6) else 1.0
+	if turn_mode == 6:
+		bones["head"].scale.x = (-1.0 if (turn_k >= -0.5 and turn_k < 0.0) else 1.0) * (0.9 if absf(turn_k) < 0.5 else 1.0)
+	var front: bool = turn_mode == 5 and turn_k > -0.4 and turn_k < 0.4
+	bones["headf"].visible = front
+	bones["head"].get_child(0).visible = not front
+	bones["bangs"].visible = not front
+	bones["pony1"].visible = not front
+	if turn_mode == 5:
+		bones["head"].scale.x = 1.0 if front else (0.93 if turn_k < 1.0 else 1.0)
+	if turn_mode == 4 and turn_k < 1.0:
+		var step3: int = int(clampf((turn_k + 1.0) * 1.5, 0.0, 2.99))   # 3 poses: 3/4 -> front -> 3/4
+		var hs: float = [0.92, 0.80, 0.92][step3]
+		bones["head"].scale.x = (-1.0 if (turn_k >= -0.55 and turn_k < 0.15) else 1.0) * hs
+		bones["head"].position.x = 1.0 + [0.0, 2.0, 1.0][step3]
+	elif bones["head"].position.x != 1.0:
+		bones["head"].position.x = 1.0
+	bones["rig"].scale = Vector2(sx, 0.64 * (1.0 - 0.05 * (1.0 - absf(turn_k))))
+	# 50/50 eyes: clock and blue lens equal size; the clock stays on the viewer's left in both directions (no jump when he turns)
+	var vis_dir: float = float(facing) * (1.0 if sx >= 0.0 else -1.0) * (1.0 if bones["head"].scale.x >= 0.0 else -1.0)
+	bones["head"].get_child(0).texture = tex["head_one_l"] if vis_dir < 0.0 else tex["head_one_r"]
+	bones["bangs"].scale = Vector2(1.0, 1.0)
+	bones["bangs"].position = Vector2(3.0, -46.0)
+	bones["eyeglow"].position = Vector2(21.0, -29.0)
 	var p1: float = spring("pony1", 0.12 + 0.32 * w_run - 0.04 * bob - lean, 70.0, 8.0, dt)
 	bones["pony1"].rotation = p1
 	bones["pony2"].rotation = spring("pony2", 0.05 + 0.16 * w_run + 0.03 * bob, 55.0, 6.0, dt)
 	bones["watch"].rotation = spring("watch", 0.15 * w_run + 0.03 * bob - lean * 0.5, 60.0, 5.0, dt)
-	bones["eyeglow"].modulate.a = 0.6 + 0.15 * sin(t * 3.1)
+	bones["eyeglow"].modulate = Color(1, 1, 1, 0.6 + 0.15 * sin(t * 3.1)) if vis_dir < 0.0 else Color(1.0, 0.72, 0.30, 0.20 + 0.04 * sin(t * 1.3))
 	# arm
 	bones["shoulder"].rotation = deg_to_rad(shoulder_ang)
 	bones["fore"].rotation = deg_to_rad(elbow)
